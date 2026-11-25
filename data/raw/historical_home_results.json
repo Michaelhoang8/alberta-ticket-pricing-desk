@@ -1,0 +1,20 @@
+{
+  "source_url": "https://www.nll.com/wp-content/uploads/2025/10/Record-Book-for-2025-26_Final.pdf",
+  "source_title": "2026 NLL Record Book, 2025 season results",
+  "printed_pages": [271, 272],
+  "extraction_method": "Nine Calgary home-game factual records transcribed from the official PDF as exposed by the web reader; no full PDF or page images redistributed",
+  "source_response_sha256": null,
+  "sha256_note": "Direct PDF download returned HTTP 403; the web reader exposed the published text. No source-byte hash claimed.",
+  "rows": [
+    ["2024-12-28", "Vancouver Warriors", 10, 14, 13094, false, 271],
+    ["2025-01-18", "Georgia Swarm", 12, 11, 9931, true, 271],
+    ["2025-01-24", "Toronto Rock", 9, 14, 11759, false, 271],
+    ["2025-02-14", "Saskatchewan Rush", 13, 16, 8854, false, 271],
+    ["2025-02-16", "Las Vegas Desert Dogs", 21, 8, 9662, false, 271],
+    ["2025-02-22", "Rochester Knighthawks", 10, 15, 12378, false, 271],
+    ["2025-03-15", "Buffalo Bandits", 6, 11, 16443, false, 271],
+    ["2025-03-22", "San Diego Seals", 12, 16, 11459, false, 271],
+    ["2025-04-19", "Colorado Mammoth", 11, 5, 15197, false, 272]
+  ],
+  "columns": ["local_date", "away_team", "home_score", "away_score", "reported_attendance", "overtime", "source_page"]
+}

@@ -1,0 +1,132 @@
+{
+  "disclosure": "Invented practice holdings and quotes attached to real scheduled events. No actual purchases, listings, sales, or revenue lift.",
+  "cases": [
+    {
+      "label": "Competitive reprice",
+      "data_kind": "practice_assumption",
+      "lot": {
+        "lot_id": "PAPER-001",
+        "event_id": "cgy-20261219-colorado",
+        "section": "205",
+        "row": "12",
+        "quantity": 2,
+        "unit_cost_cents": 3600,
+        "asking_price_cents": 5500,
+        "seller_fee_bps": 1000,
+        "floor_margin_bps": 500,
+        "currency": "CAD",
+        "acquired_at": "2026-11-01T18:00:00Z"
+      },
+      "quotes": [
+        {
+          "quote_id": "PAPER-COMP-1-1",
+          "event_id": "cgy-20261219-colorado",
+          "section": "205",
+          "row": "12",
+          "currency": "CAD",
+          "quantity": 2,
+          "price_cents": 5100,
+          "channel": "secondary",
+          "fee_basis": "all_in",
+          "comparable": true,
+          "observed_at": "2026-11-25T17:00:00Z",
+          "data_kind": "practice_assumption"
+        },
+        {
+          "quote_id": "PAPER-COMP-1-2",
+          "event_id": "cgy-20261219-colorado",
+          "section": "205",
+          "row": "12",
+          "currency": "CAD",
+          "quantity": 2,
+          "price_cents": 5400,
+          "channel": "secondary",
+          "fee_basis": "all_in",
+          "comparable": true,
+          "observed_at": "2026-11-25T17:00:00Z",
+          "data_kind": "practice_assumption"
+        }
+      ],
+      "event": {
+        "event_id": "cgy-20261219-colorado",
+        "start_time": "2026-12-20T02:00:00Z"
+      },
+      "as_of": "2026-11-25T18:00:00Z"
+    },
+    {
+      "label": "Cost-floor conflict",
+      "data_kind": "practice_assumption",
+      "lot": {
+        "lot_id": "PAPER-002",
+        "event_id": "cgy-20270102-halifax",
+        "section": "205",
+        "row": "12",
+        "quantity": 2,
+        "unit_cost_cents": 4200,
+        "asking_price_cents": 5000,
+        "seller_fee_bps": 1000,
+        "floor_margin_bps": 500,
+        "currency": "CAD",
+        "acquired_at": "2026-11-01T18:00:00Z"
+      },
+      "quotes": [
+        {
+          "quote_id": "PAPER-COMP-2-1",
+          "event_id": "cgy-20270102-halifax",
+          "section": "205",
+          "row": "12",
+          "currency": "CAD",
+          "quantity": 2,
+          "price_cents": 4100,
+          "channel": "secondary",
+          "fee_basis": "all_in",
+          "comparable": true,
+          "observed_at": "2026-11-25T17:00:00Z",
+          "data_kind": "practice_assumption"
+        },
+        {
+          "quote_id": "PAPER-COMP-2-2",
+          "event_id": "cgy-20270102-halifax",
+          "section": "205",
+          "row": "12",
+          "currency": "CAD",
+          "quantity": 2,
+          "price_cents": 4300,
+          "channel": "secondary",
+          "fee_basis": "all_in",
+          "comparable": true,
+          "observed_at": "2026-11-25T17:00:00Z",
+          "data_kind": "practice_assumption"
+        }
+      ],
+      "event": {
+        "event_id": "cgy-20270102-halifax",
+        "start_time": "2027-01-03T02:00:00Z"
+      },
+      "as_of": "2026-11-25T18:00:00Z"
+    },
+    {
+      "label": "Missing market evidence",
+      "data_kind": "practice_assumption",
+      "lot": {
+        "lot_id": "PAPER-003",
+        "event_id": "cgy-20270123-saskatchewan",
+        "section": "205",
+        "row": "12",
+        "quantity": 2,
+        "unit_cost_cents": 2800,
+        "asking_price_cents": 4400,
+        "seller_fee_bps": 1000,
+        "floor_margin_bps": 500,
+        "currency": "CAD",
+        "acquired_at": "2026-11-01T18:00:00Z"
+      },
+      "quotes": [],
+      "event": {
+        "event_id": "cgy-20270123-saskatchewan",
+        "start_time": "2027-01-24T02:00:00Z"
+      },
+      "as_of": "2026-11-25T18:00:00Z"
+    }
+  ]
+}

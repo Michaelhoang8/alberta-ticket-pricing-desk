@@ -1,0 +1,23 @@
+{
+  "source_url": "https://www.nll.com/wp-content/uploads/2025/10/Record-Book-for-2025-26_Final.pdf",
+  "source_title": "2026 NLL Record Book, 2025 season results",
+  "printed_pages": [
+    271,
+    272
+  ],
+  "extraction_method": "Nine Calgary home-game factual records transcribed from the official PDF as exposed by the web reader; no full PDF or page images redistributed",
+  "curated_input_sha256": "7cb65a9055cb4a1ac8ea4855df43fe30c633d166ca429f5f104a3b587dc42a4d",
+  "source_response_sha256": null,
+  "source_download_limitation": "Direct PDF download returned HTTP 403; the web reader exposed the published text. No source-byte hash claimed.",
+  "scope": "2025 Calgary home regular-season games only; not a full league dataset or a current form indicator",
+  "summary": {
+    "games": 9,
+    "home_wins": 3,
+    "home_losses": 6,
+    "attendance_total": 108777,
+    "attendance_mean": 12086.33,
+    "attendance_median": 11759,
+    "attendance_min": 8854,
+    "attendance_max": 16443
+  }
+}

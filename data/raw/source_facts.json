@@ -1,0 +1,176 @@
+{
+  "schedule_rows": [
+    {
+      "event_id": "cgy-20261204-halifax",
+      "matchup": "Roughnecks @ Halifax",
+      "display_date": "December 04, 2026",
+      "display_time": "7:30 PM",
+      "home": false,
+      "ticket_url": null
+    },
+    {
+      "event_id": "cgy-20261219-colorado",
+      "matchup": "Roughnecks vs Colorado",
+      "display_date": "December 19, 2026",
+      "display_time": "7:00 PM",
+      "home": true,
+      "ticket_url": "https://www.ticketmaster.ca/calgary-roughnecks-vs-colorado-mammoth-calgary-alberta-12-19-2026/event/1100654D8822705A"
+    },
+    {
+      "event_id": "cgy-20270102-halifax",
+      "matchup": "Roughnecks vs Halifax",
+      "display_date": "January 02, 2027",
+      "display_time": "7:00 PM",
+      "home": true,
+      "ticket_url": "https://www.ticketmaster.ca/calgary-roughnecks-vs-halifax-thunderbirds-calgary-alberta-01-02-2027/event/1100654D87F56FDA"
+    },
+    {
+      "event_id": "cgy-20270108-vancouver",
+      "matchup": "Roughnecks @ Vancouver",
+      "display_date": "January 08, 2027",
+      "display_time": "7:00 PM",
+      "home": false,
+      "ticket_url": null
+    },
+    {
+      "event_id": "cgy-20270123-saskatchewan",
+      "matchup": "Roughnecks vs Saskatchewan",
+      "display_date": "January 23, 2027",
+      "display_time": "7:00 PM",
+      "home": true,
+      "ticket_url": "https://www.ticketmaster.ca/calgary-roughnecks-vs-saskatchewan-rush-calgary-alberta-01-23-2027/event/1100654D87FC6FEA"
+    },
+    {
+      "event_id": "cgy-20270130-san-diego",
+      "matchup": "Roughnecks @ San Diego",
+      "display_date": "January 30, 2027",
+      "display_time": "7:00 PM",
+      "home": false,
+      "ticket_url": null
+    },
+    {
+      "event_id": "cgy-20270207-georgia",
+      "matchup": "Roughnecks @ Georgia",
+      "display_date": "February 07, 2027",
+      "display_time": "7:00 PM",
+      "home": false,
+      "ticket_url": null
+    },
+    {
+      "event_id": "cgy-20270213-toronto",
+      "matchup": "Roughnecks vs Toronto",
+      "display_date": "February 13, 2027",
+      "display_time": "7:00 PM",
+      "home": true,
+      "ticket_url": "https://www.ticketmaster.ca/calgary-roughnecks-vs-toronto-rock-calgary-alberta-02-13-2027/event/1100654D88016FF8"
+    },
+    {
+      "event_id": "cgy-20270220-oshawa",
+      "matchup": "Roughnecks vs Oshawa",
+      "display_date": "February 20, 2027",
+      "display_time": "7:00 PM",
+      "home": true,
+      "ticket_url": "https://www.ticketmaster.ca/calgary-roughnecks-vs-oshawa-firewolves-calgary-alberta-02-20-2027/event/1100654D88067008"
+    },
+    {
+      "event_id": "cgy-20270227-oshawa",
+      "matchup": "Roughnecks @ Oshawa",
+      "display_date": "February 27, 2027",
+      "display_time": "7:00 PM",
+      "home": false,
+      "ticket_url": null
+    },
+    {
+      "event_id": "cgy-20270306-rochester",
+      "matchup": "Roughnecks vs Rochester",
+      "display_date": "March 06, 2027",
+      "display_time": "7:00 PM",
+      "home": true,
+      "ticket_url": "https://www.ticketmaster.ca/calgary-roughnecks-vs-rochester-knighthawks-calgary-alberta-03-06-2027/event/1100654D880B7019"
+    },
+    {
+      "event_id": "cgy-20270313-las-vegas",
+      "matchup": "Roughnecks vs Las Vegas",
+      "display_date": "March 13, 2027",
+      "display_time": "7:00 PM",
+      "home": true,
+      "ticket_url": "https://www.ticketmaster.ca/calgary-roughnecks-vs-las-vegas-desert-calgary-alberta-03-13-2027/event/1100654D8810702C"
+    },
+    {
+      "event_id": "cgy-20270318-las-vegas",
+      "matchup": "Roughnecks @ Las Vegas",
+      "display_date": "March 18, 2027",
+      "display_time": "7:00 PM",
+      "home": false,
+      "ticket_url": null
+    },
+    {
+      "event_id": "cgy-20270326-saskatchewan",
+      "matchup": "Roughnecks @ Saskatchewan",
+      "display_date": "March 26, 2027",
+      "display_time": "7:00 PM",
+      "home": false,
+      "ticket_url": null
+    },
+    {
+      "event_id": "cgy-20270403-vancouver",
+      "matchup": "Roughnecks vs Vancouver",
+      "display_date": "April 03, 2027",
+      "display_time": "7:00 PM",
+      "home": true,
+      "ticket_url": "https://www.ticketmaster.ca/calgary-roughnecks-vs-vancouver-warriors-calgary-alberta-04-03-2027/event/1100654D8815703A"
+    },
+    {
+      "event_id": "cgy-20270410-colorado",
+      "matchup": "Roughnecks @ Colorado",
+      "display_date": "April 10, 2027",
+      "display_time": "7:30 PM",
+      "home": false,
+      "ticket_url": null
+    },
+    {
+      "event_id": "cgy-20270417-san-diego",
+      "matchup": "Roughnecks vs San Diego",
+      "display_date": "April 17, 2027",
+      "display_time": "7:00 PM",
+      "home": true,
+      "ticket_url": "https://www.ticketmaster.ca/calgary-roughnecks-vs-san-diego-seals-calgary-alberta-04-17-2027/event/1100654D881B7046"
+    },
+    {
+      "event_id": "cgy-20270424-buffalo",
+      "matchup": "Roughnecks @ Buffalo",
+      "display_date": "April 24, 2027",
+      "display_time": "7:00 PM",
+      "home": false,
+      "ticket_url": null
+    }
+  ],
+  "section_rows": [
+    {
+      "sections": [
+        205,
+        206,
+        207
+      ],
+      "minimum_row": 9,
+      "advance_price_cents": 3200
+    },
+    {
+      "sections": [
+        217,
+        218,
+        220,
+        221
+      ],
+      "minimum_row": 9,
+      "advance_price_cents": 3200
+    },
+    {
+      "sections": [
+        219
+      ],
+      "minimum_row": 9,
+      "advance_price_cents": 3200
+    }
+  ]
+}

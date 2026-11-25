@@ -1,0 +1,35 @@
+{
+  "retrieved_at_utc": "2026-11-25T16:44:39.441405Z",
+  "retrieval": "public HTTPS pages",
+  "sources": [
+    {
+      "source_id": "roughnecks-events",
+      "url": "https://calgaryroughnecks.com/events/",
+      "response_sha256": "48ca36af1fe309a012eefa492443d0068208ef9cb5e374933c7d0fde676d8184",
+      "response_bytes": 197399,
+      "publisher": "Calgary Roughnecks",
+      "license": "No open-data license asserted; facts extracted with attribution"
+    },
+    {
+      "source_id": "roughnecks-pricing",
+      "url": "https://calgaryroughnecks.com/endzone-plus/",
+      "response_sha256": "58d25f3ac80b9c73bf8464a553dc255ccc07ef62c96a2cc2292d6aeb427b3fd5",
+      "response_bytes": 178003,
+      "publisher": "Calgary Roughnecks",
+      "license": "No open-data license asserted; facts extracted with attribution"
+    }
+  ],
+  "counts": {
+    "scheduled_events": 18,
+    "home_events": 9,
+    "price_rules": 3,
+    "eligible_sections": 8
+  },
+  "not_observed": [
+    "ticket sales",
+    "remaining seat availability",
+    "secondary market prices",
+    "purchase cost",
+    "realized revenue"
+  ]
+}

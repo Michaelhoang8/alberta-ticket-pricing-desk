@@ -1,0 +1,77 @@
+[
+  {
+    "reference_id": "roughnecks-endzone-advance",
+    "team": "Calgary Roughnecks",
+    "sections": [
+      205,
+      206,
+      207,
+      217,
+      218,
+      219,
+      220,
+      221
+    ],
+    "row_rule": "9+",
+    "price_cents": 3200,
+    "currency": "CAD",
+    "phase": "advance",
+    "fees_included": false,
+    "taxes_included": false,
+    "price_basis": "Published primary ticket face value per seat",
+    "source_url": "https://calgaryroughnecks.com/endzone-plus/",
+    "observed_at": "2026-11-25T16:44:39.441405Z",
+    "effective_season": "2026-27",
+    "season_basis": "Season inferred from source navigation and published schedule"
+  },
+  {
+    "reference_id": "roughnecks-endzone-game_week",
+    "team": "Calgary Roughnecks",
+    "sections": [
+      205,
+      206,
+      207,
+      217,
+      218,
+      219,
+      220,
+      221
+    ],
+    "row_rule": "9+",
+    "price_cents": 3600,
+    "currency": "CAD",
+    "phase": "game_week",
+    "fees_included": false,
+    "taxes_included": false,
+    "price_basis": "Published primary ticket face value per seat",
+    "source_url": "https://calgaryroughnecks.com/endzone-plus/",
+    "observed_at": "2026-11-25T16:44:39.441405Z",
+    "effective_season": "2026-27",
+    "season_basis": "Season inferred from source navigation and published schedule"
+  },
+  {
+    "reference_id": "roughnecks-endzone-game_day",
+    "team": "Calgary Roughnecks",
+    "sections": [
+      205,
+      206,
+      207,
+      217,
+      218,
+      219,
+      220,
+      221
+    ],
+    "row_rule": "9+",
+    "price_cents": 3900,
+    "currency": "CAD",
+    "phase": "game_day",
+    "fees_included": false,
+    "taxes_included": false,
+    "price_basis": "Published primary ticket face value per seat",
+    "source_url": "https://calgaryroughnecks.com/endzone-plus/",
+    "observed_at": "2026-11-25T16:44:39.441405Z",
+    "effective_season": "2026-27",
+    "season_basis": "Season inferred from source navigation and published schedule"
+  }
+]

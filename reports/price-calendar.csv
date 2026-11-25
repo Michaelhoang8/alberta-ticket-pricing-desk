@@ -1,0 +1,10 @@
+event_id,local_date,away_team,game_week_monday,phase,published_base_cents,next_change_date,next_base_cents,days_to_event,fees_included,source_url
+cgy-20261219-colorado,2026-12-19,Colorado Mammoth,2026-12-14,advance,3200,2026-12-14,3600,24,False,https://calgaryroughnecks.com/events/
+cgy-20270102-halifax,2027-01-02,Halifax Thunderbirds,2026-12-28,advance,3200,2026-12-28,3600,38,False,https://calgaryroughnecks.com/events/
+cgy-20270123-saskatchewan,2027-01-23,Saskatchewan Rush,2027-01-18,advance,3200,2027-01-18,3600,59,False,https://calgaryroughnecks.com/events/
+cgy-20270213-toronto,2027-02-13,Toronto Rock,2027-02-08,advance,3200,2027-02-08,3600,80,False,https://calgaryroughnecks.com/events/
+cgy-20270220-oshawa,2027-02-20,Oshawa FireWolves,2027-02-15,advance,3200,2027-02-15,3600,87,False,https://calgaryroughnecks.com/events/
+cgy-20270306-rochester,2027-03-06,Rochester Knighthawks,2027-03-01,advance,3200,2027-03-01,3600,101,False,https://calgaryroughnecks.com/events/
+cgy-20270313-las-vegas,2027-03-13,Las Vegas Desert Dogs,2027-03-08,advance,3200,2027-03-08,3600,108,False,https://calgaryroughnecks.com/events/
+cgy-20270403-vancouver,2027-04-03,Vancouver Warriors,2027-03-29,advance,3200,2027-03-29,3600,129,False,https://calgaryroughnecks.com/events/
+cgy-20270417-san-diego,2027-04-17,San Diego Seals,2027-04-12,advance,3200,2027-04-12,3600,143,False,https://calgaryroughnecks.com/events/

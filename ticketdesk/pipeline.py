@@ -38,7 +38,7 @@ def workbench(as_of=SNAPSHOT_DATE):
             'all_events_count': len(events), 'primary_prices': prices,
             'historical_context': read_json(historical) if historical.exists() else None,
             'source_url':'https://calgaryroughnecks.com/endzone-plus/',
-            'schedule_url':'https://calgaryroughnecks.com/schedule-app/',
+            'schedule_url':'https://calgaryroughnecks.com/events/',
             'data_note':'Published base prices exclude fees and taxes. Availability and resale transactions are not observed.'}
 
 
@@ -84,10 +84,10 @@ def build():
         db.execute('DELETE FROM price_calendar')
         db.executemany('INSERT INTO price_calendar VALUES (?,?,?,?,?,?,?)',[(e['event_id'],e['local_date'],e['away_team'],e['game_week_monday'],e['published_base_cents'],e['next_base_cents'],e['days_to_event']) for e in data['events']])
     rows=db.execute('SELECT COUNT(*), MIN(base_cents), MAX(base_cents) FROM price_calendar').fetchone();db.close()
-    digest=hashlib.sha256((ROOT/'data/processed/events.json').read_bytes()).hexdigest()
+    digest=hashlib.sha256((ROOT/'data/processed/events.json').read_text(encoding='utf-8').encode('utf-8')).hexdigest()
     evidence={'as_of':data['as_of'],'schedule_rows':data['all_events_count'],'home_events':rows[0],
               'current_min_base_cents':rows[1],'current_max_base_cents':rows[2],
-              'source_events_sha256':digest,'practice_cases':len(fixture['cases'])}
+              'source_events_lf_normalized_sha256':digest,'practice_cases':len(fixture['cases'])}
     (ROOT/'reports/build-evidence.json').write_text(json.dumps(evidence,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(evidence))
     return evidence

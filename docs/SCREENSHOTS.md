@@ -1,0 +1,32 @@
+# Screenshots
+
+These are actual captures of the local workbench and renders of the delivered workbook. Inventory screenshots use explicitly labeled practice positions and quotes; they do not show live resale inventory.
+
+## Published-price calendar
+![Price calendar](screenshots/price-calendar.png)
+
+## Practice inventory review
+![Pricing review](screenshots/inventory-review.png)
+
+## A cost floor that conflicts with the market scenario
+![Cost floor conflict](screenshots/cost-floor-conflict.png)
+
+## Saved decision and rationale
+![Decision log](screenshots/decision-log.png)
+
+## Official historical attendance
+![Attendance history](screenshots/attendance-history.png)
+
+## Mobile calendar
+![Mobile view](screenshots/mobile-calendar.png)
+
+## Editable Excel price calendar
+![Workbook calendar](screenshots/workbook-calendar.png)
+
+## Historical workbook view
+![Workbook history](screenshots/workbook-history.png)
+
+## Attributed workbook inputs
+![Workbook sources](screenshots/workbook-sources.png)
+
+[Watch the automated walkthrough](recordings/walkthrough.mp4).

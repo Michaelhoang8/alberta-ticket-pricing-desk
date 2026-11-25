@@ -1,0 +1,51 @@
+{
+  "captured_at_utc": "2026-11-25T16:59:43.715198+00:00",
+  "browser": "Microsoft Edge via Playwright",
+  "checks_passed": 12,
+  "checks": [
+    "Initial official base price CAD32",
+    "Game-week Monday changes real primary base to CAD36",
+    "Game-day precedence changes base to CAD39",
+    "Changed inputs invalidate in-flight review and disable save",
+    "Saved reviewed inputs and rationale",
+    "Missing secondary evidence blocks reprice",
+    "CSV quote import checks and reviews both records",
+    "Audit CSV reconciles to displayed saved recommendation",
+    "Decision survives page reload",
+    "390px mobile viewport has no page overflow",
+    "Mobile inventory review works without horizontal page overflow",
+    "Refreshed source prices, row scope and timestamp update all derived labels"
+  ],
+  "page_errors": [],
+  "recording_disclosure": "Automated walkthrough of the working local application, including labeled practice inputs. Not manual development footage.",
+  "screenshots": [
+    {
+      "file": "price-calendar.png",
+      "sha256": "e8692c17141cc8b5cf5214e85aea8cc0ef2f239319d3bed24fc3bd409e170970"
+    },
+    {
+      "file": "game-day-pricing.png",
+      "sha256": "4f4caf9f081fa19c90fc1f7d4d80b9c863cfce89f4315bb069d61110b17b27cd"
+    },
+    {
+      "file": "inventory-review.png",
+      "sha256": "9e0970e6db144756ed325dd10ca4b9f03b2aa5793123cc0bb49dcb3051d4a28e"
+    },
+    {
+      "file": "cost-floor-conflict.png",
+      "sha256": "a9297ce8159e1d364e88eaf0f587a31f7d0b618ee3bfaf6556d0b901fc865d6d"
+    },
+    {
+      "file": "decision-log.png",
+      "sha256": "29ded8e5afaa2a5743ecb47f73a8e38161c8ff91fa8b38ae3e745dd7b75421f6"
+    },
+    {
+      "file": "attendance-history.png",
+      "sha256": "477aef94fdf77ac599fac34b732f5ee1fb19c57daf1dd1d6e21a59414c2da5bc"
+    },
+    {
+      "file": "mobile-calendar.png",
+      "sha256": "2ad1045432277cf75a647919ae1422f67dc7aafaaa1509021376752eac38c449"
+    }
+  ]
+}

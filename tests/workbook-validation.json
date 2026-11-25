@@ -1,0 +1,329 @@
+{
+  "generated_at": "2026-11-25T16:49:01.045Z",
+  "engine": "@oai/artifact-tool",
+  "native_excel_executed": false,
+  "source_retrieved_at": "2026-11-25T16:44:39.441405Z",
+  "checks": [
+    {
+      "label": "All real home events retained",
+      "actual": 9,
+      "expected": 9,
+      "pass": true
+    },
+    {
+      "label": "First date and Monday",
+      "actual": [
+        46375,
+        "Colorado Mammoth",
+        46370
+      ],
+      "expected": [
+        46375,
+        "Colorado Mammoth",
+        46370
+      ],
+      "pass": true
+    },
+    {
+      "label": "Advance case",
+      "actual": [
+        24,
+        "Advance",
+        32,
+        46370,
+        36
+      ],
+      "expected": [
+        24,
+        "Advance",
+        32,
+        46370,
+        36
+      ],
+      "pass": true
+    },
+    {
+      "label": "Boundary 2026-12-13",
+      "actual": [
+        6,
+        "Advance",
+        32,
+        46370,
+        36
+      ],
+      "expected": [
+        6,
+        "Advance",
+        32,
+        46370,
+        36
+      ],
+      "pass": true
+    },
+    {
+      "label": "Boundary 2026-12-14",
+      "actual": [
+        5,
+        "Game week",
+        36,
+        46375,
+        39
+      ],
+      "expected": [
+        5,
+        "Game week",
+        36,
+        46375,
+        39
+      ],
+      "pass": true
+    },
+    {
+      "label": "Boundary 2026-12-19",
+      "actual": [
+        0,
+        "Game day",
+        39,
+        "",
+        ""
+      ],
+      "expected": [
+        0,
+        "Game day",
+        39,
+        "",
+        ""
+      ],
+      "pass": true
+    },
+    {
+      "label": "Boundary 2026-12-20",
+      "actual": [
+        -1,
+        "Event passed",
+        "",
+        "",
+        ""
+      ],
+      "expected": [
+        -1,
+        "Event passed",
+        "",
+        "",
+        ""
+      ],
+      "pass": true
+    },
+    {
+      "label": "Blank date does not become zero",
+      "actual": [
+        "",
+        "Enter date",
+        "",
+        "",
+        ""
+      ],
+      "expected": [
+        "",
+        "Enter date",
+        "",
+        "",
+        ""
+      ],
+      "pass": true
+    },
+    {
+      "label": "Invalid date is visible",
+      "actual": "Enter date",
+      "expected": "Enter date",
+      "pass": true
+    },
+    {
+      "label": "Last event formula copied correctly",
+      "actual": [
+        46494,
+        "San Diego Seals",
+        46489,
+        143,
+        "Advance",
+        32,
+        46489,
+        36
+      ],
+      "expected": [
+        46494,
+        "San Diego Seals",
+        46489,
+        143,
+        "Advance",
+        32,
+        46489,
+        36
+      ],
+      "pass": true
+    },
+    {
+      "label": "Raw source fares intact",
+      "actual": [
+        [
+          32
+        ],
+        [
+          36
+        ],
+        [
+          39
+        ]
+      ],
+      "expected": [
+        [
+          32
+        ],
+        [
+          36
+        ],
+        [
+          39
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "label": "Historical home results",
+      "actual": [
+        [
+          9
+        ],
+        [
+          3
+        ],
+        [
+          12086.333333333334
+        ],
+        [
+          11759
+        ],
+        [
+          8854
+        ],
+        [
+          16443
+        ]
+      ],
+      "expected": [
+        [
+          9
+        ],
+        [
+          3
+        ],
+        [
+          12086.333333333334
+        ],
+        [
+          11759
+        ],
+        [
+          8854
+        ],
+        [
+          16443
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "label": "Historical source total",
+      "actual": 108777,
+      "expected": 108777,
+      "pass": true
+    },
+    {
+      "label": "Chart has one range-linked series",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "label": "Exported workbook preserves default fare",
+      "actual": 32,
+      "expected": 32,
+      "pass": true
+    },
+    {
+      "label": "Exported formulas recalculate game-week boundary",
+      "actual": 36,
+      "expected": 36,
+      "pass": true
+    },
+    {
+      "label": "Exported historical linked chart data",
+      "actual": [
+        [
+          13094
+        ],
+        [
+          9931
+        ],
+        [
+          11759
+        ],
+        [
+          8854
+        ],
+        [
+          9662
+        ],
+        [
+          12378
+        ],
+        [
+          16443
+        ],
+        [
+          11459
+        ],
+        [
+          15197
+        ]
+      ],
+      "expected": [
+        [
+          13094
+        ],
+        [
+          9931
+        ],
+        [
+          11759
+        ],
+        [
+          8854
+        ],
+        [
+          9662
+        ],
+        [
+          12378
+        ],
+        [
+          16443
+        ],
+        [
+          11459
+        ],
+        [
+          15197
+        ]
+      ],
+      "pass": true
+    }
+  ],
+  "inspection": "{\"kind\":\"table\",\"sheet\":\"Price calendar\",\"address\":\"A6:H17\",\"rows\":12,\"cols\":8,\"values\":[[\"Review date\",46351,\"Edit amber cell\",null,null,\"Home games\",9,null],[null,null,null,null,null,null,null,null],[\"Game date\",\"Opponent\",\"Game-week Monday\",\"Days left\",\"Price phase\",\"Base price\",\"Next change\",\"Next price\"],[46375,\"Colorado Mammoth\",46370,24,\"Advance\",32,46370,36],[46389,\"Halifax Thunderbirds\",46384,38,\"Advance\",32,46384,36],[46410,\"Saskatchewan Rush\",46405,59,\"Advance\",32,46405,36],[46431,\"Toronto Rock\",46426,80,\"Advance\",32,46426,36],[46438,\"Oshawa FireWolves\",46433,87,\"Advance\",32,46433,36],[46452,\"Rochester Knighthawks\",46447,101,\"Advance\",32,46447,36],[46459,\"Las Vegas Desert Dogs\",46454,108,\"Advance\",32,46454,36],[46480,\"Vancouver Warriors\",46475,129,\"Advance\",32,46475,36],[46494,\"San Diego Seals\",46489,143,\"Advance\",32,46489,36]]}",
+  "formula_error_scan": "{\"kind\":\"notice\",\"message\":\"Cell search matched 0 entries.\"}",
+  "screenshots": [
+    "docs/screenshots/workbook-calendar.png",
+    "docs/screenshots/workbook-history.png",
+    "docs/screenshots/workbook-sources.png"
+  ]
+}

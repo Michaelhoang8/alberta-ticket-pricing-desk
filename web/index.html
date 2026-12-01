@@ -179,16 +179,17 @@
 
       <section id="inventory" class="panel" hidden>
         <p class="notice">
-          <strong>Practice inventory.</strong> Real games; invented holdings, costs, fees and
-          comparison quotes. Nothing is listed or sold.
+          <strong>Practice inventory.</strong> Real games; invented holdings, costs and fees.
+          Comparison quotes are invented except in the real market check, which uses logged resale
+          listings. Nothing is listed or sold.
         </p>
         <div class="review-layout">
           <aside class="case-list">
             <h2>Review queue</h2>
             <div id="case-list"></div>
             <p class="footnote">
-              Four cases: a competitive reprice, a cost-floor conflict, missing market evidence and
-              a game-day salvage.
+              Five cases: a competitive reprice, a cost-floor conflict, missing market evidence, a
+              game-day salvage and a check against real competitor listings.
             </p>
             <label class="import-button" for="quote-file">Import quote CSV</label>
             <input id="quote-file" type="file" accept=".csv,text/csv" hidden />
@@ -204,6 +205,7 @@
                 <h2 id="lot-event"></h2>
                 <span id="lot-seat" class="muted"></span>
                 <span class="practice-tag">Paper position</span>
+                <p id="case-note" class="case-note"></p>
               </div>
               <div id="lot-map" class="lot-map"></div>
             </div>
@@ -270,7 +272,7 @@
 
             <div class="quote-heading">
               <h3>Comparison quotes</h3>
-              <span class="muted">All-in price per ticket, C$</span>
+              <span class="muted">All-in price per ticket, C$ unless marked</span>
             </div>
             <div class="table-scroll">
               <table>

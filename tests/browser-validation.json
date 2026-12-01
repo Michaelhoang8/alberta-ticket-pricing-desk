@@ -1,7 +1,7 @@
 {
-  "captured_at_utc": "2026-12-01T21:28:11.482285+00:00",
+  "captured_at_utc": "2026-12-01T22:51:01.129749+00:00",
   "browser": "Chromium 158.0.8127.88 via Playwright",
-  "checks_passed": 19,
+  "checks_passed": 20,
   "checks": [
     "Initial official base price CAD32",
     "Price-by-seat map shows recorded box-office tiers and the row-9 step",
@@ -16,6 +16,7 @@
     "Below-cost acceptance is refused without acknowledgment",
     "Acknowledged below-cost decision is saved",
     "Missing secondary evidence blocks reprice",
+    "Real market check prices against the logged StubHub listing only",
     "CSV quote import checks and reviews both records",
     "Audit CSV reconciles to displayed saved recommendation",
     "Decisions survive page reload",
@@ -29,7 +30,7 @@
   "screenshots": [
     {
       "file": "price-calendar.png",
-      "sha256": "cfc671c60f1f178673aea7c8faa00ca9bfec438bf1eea53f2a20842f6e1d8d1e"
+      "sha256": "2d18e5e1988dca80e25a42cb1592f971b8db4f10531aa176a587870795913d02"
     },
     {
       "file": "price-by-seat.png",
@@ -37,31 +38,35 @@
     },
     {
       "file": "game-day-pricing.png",
-      "sha256": "36267f01fe3d6a50e8a2d3378055289b2c9c54430249f4e10271a1fa637a0d34"
+      "sha256": "76b24e2888cc8c3090c8a28983e98c2264f79d104b5b91581a7558bbff7c78e7"
     },
     {
       "file": "inventory-review.png",
-      "sha256": "86a6443e69b699d3612b3e94aabdb20cf086328e184efd1f1fe86f3c5e4e1175"
+      "sha256": "f6b771df085b78215581904a40ab6de365e828c70cea69084c2d591acfb86e86"
     },
     {
       "file": "game-day-salvage.png",
-      "sha256": "73a466ffb77b8e593a9d59502a99780c01fc9635b9d9ef664ef18990063d642d"
+      "sha256": "00a3882a894ab78c5562dcdfed4d50bd9c0d2bec43b9cdee4c199d4076ba2ecd"
     },
     {
       "file": "cost-floor-conflict.png",
-      "sha256": "9aac0f3a9d58aa81497d2c5afe7f34a4678d4302ca3f15e01bf00f4eadeab5e7"
+      "sha256": "c91de0574ec9b16c7e509cc570c63d18f45f8179a8390de1b134a3cd416a0f5f"
+    },
+    {
+      "file": "real-market-check.png",
+      "sha256": "960ad5b722647a2f36d7cdc54529a2fa7172258e0acd270bfd22d8bed6f7e796"
     },
     {
       "file": "decision-log.png",
-      "sha256": "8ea415122a2afe5b4954d449865c244c6929f2186d65f908bbae3e3d3e8d043c"
+      "sha256": "c724049e7c98b32b5c7f3e6a986e9fcfab83a0a23fc73202b36acd4d1615a6f1"
     },
     {
       "file": "attendance-history.png",
-      "sha256": "ecaa0948eebbc223de2dd2f0188b12b16dc839051c57de30db1370aff851b150"
+      "sha256": "d219407b126542e451515bfbbe131c552ad631ba7b489cb5e6a68fc7a41ab605"
     },
     {
       "file": "mobile-calendar.png",
-      "sha256": "8e7564c3ec9083c1282c96a23d68bb3af1b0a73e8e9202b1e9f70ceb35f3daaa"
+      "sha256": "fdb47ebcf5f9d8c8b9703762559adeb76cea392bc65a109d09029c6c64882b88"
     }
   ]
 }

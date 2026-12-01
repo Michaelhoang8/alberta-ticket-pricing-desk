@@ -1635,3 +1635,14 @@ footer {
 .watch-table .num {
   text-align: right;
 }
+
+/* Note for the real-market case. */
+.case-note {
+  margin: 8px 0 0;
+  max-width: 60ch;
+  font-size: 14px;
+  color: var(--week-ink);
+}
+.case-note:empty {
+  display: none;
+}

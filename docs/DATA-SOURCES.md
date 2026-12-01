@@ -63,6 +63,10 @@ A second check on 1 December found the 19 December box office unchanged (54 Endz
 
 `scripts/market_log.py` estimates later box-office steps as base × 1.05 plus the observed flat fees, since those fees don't scale with price.
 
+## Real market check
+
+The fifth inventory case prices a paper lot (section 205, row 10, Dec 19, bought at the real C$41.85 box-office price) against five resale listings copied from the market log as they were seen: three StubHub listings from 1 December in Canadian dollars and the 30 November StubHub and SeatGeek listings in US dollars. The review uses only the Dec 1 listing in the lot's own section and row; the others are rejected as a different row, a different section, or non-CAD and over 24 hours old. A test checks every quote against its row in the log. The holding, cost assumptions and asking price are still practice inputs.
+
 ## Inventory and secondary-market boundary
 
 Neither public source supplies row-level owned inventory, purchase cost, recent sell-through, actual transactions, or secondary-market prices. Any included paper inventory, quote examples, or scenario outcomes are demonstration inputs and must retain their scenario labels. Authorized imports can supply those fields later. A primary face-value reference excluding taxes and fees cannot be compared directly with an all-in resale quote without normalizing the basis. Missing fees, stale observations, and unknown inventory remain explicit uncertainties rather than assumed zeroes.

@@ -216,3 +216,44 @@ class MarketWatchTests(unittest.TestCase):
         empty = [r for r in rows if r["channel"] == "secondary" and r["all_in_cents"] is None]
         self.assertTrue(empty)
         self.assertTrue(all(r["source"] == "Ticketmaster resale" for r in empty))
+
+
+class RealMarketCaseProvenanceTests(unittest.TestCase):
+    """Every quote in the real market check must trace to a row in the market log."""
+
+    def test_quotes_match_the_logged_listings(self):
+        import csv
+        from datetime import datetime, timedelta
+        from ticketdesk.pipeline import REAL_MARKET_QUOTES
+
+        log = ROOT / "data/market-log"
+        with (log / "seat-prices.csv").open(encoding="utf-8") as handle:
+            seats = list(csv.DictReader(handle))
+        with (log / "observations.csv").open(encoding="utf-8") as handle:
+            observations = list(csv.DictReader(handle))
+        for quote_id, source, section, row, currency, price, observed in REAL_MARKET_QUOTES:
+            utc = datetime.strptime(observed, "%Y-%m-%dT%H:%M:%SZ")
+            local = (utc - timedelta(hours=7)).strftime("%Y-%m-%d %H:%M")
+            site = source.split(",")[0]
+            if currency == "CAD":
+                match = [
+                    r
+                    for r in seats
+                    if r["source"] == site
+                    and r["section"] == section
+                    and r["rows"] == row
+                    and int(r["price_cents"]) == price
+                    and r["observed_at_local"] == local
+                ]
+            else:
+                # Nov 30 rows store the CAD conversion; the USD price is in the note.
+                match = [
+                    r
+                    for r in observations
+                    if r["source"] == site
+                    and r["section"] == section
+                    and r["row"] == row
+                    and r["observed_at_local"] == local
+                    and f"US${price // 100} " in r["notes"]
+                ]
+            self.assertEqual(len(match), 1, quote_id)

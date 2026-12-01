@@ -11,6 +11,9 @@ These are actual captures of the local workbench (Chromium via Playwright) and L
 ## Practice inventory review
 ![Pricing review](screenshots/inventory-review.png)
 
+## Real market check: a lot priced against logged competitor listings
+![Real market check](screenshots/real-market-check.png)
+
 ## Game-day salvage: below-cost price with required acknowledgment
 ![Game-day salvage](screenshots/game-day-salvage.png)
 

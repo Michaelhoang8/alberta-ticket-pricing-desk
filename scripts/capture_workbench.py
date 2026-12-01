@@ -218,6 +218,13 @@ def main():
                 writer = csv.DictWriter(out, fieldnames=columns, extrasaction="ignore")
                 writer.writeheader()
                 writer.writerows(fixture["quotes"])
+                page.locator('[data-case="4"]').click()
+                expect(page.locator(".result-price")).to_contain_text("56.00")
+                expect(page.locator("#quotes")).to_contain_text("Different row")
+                expect(page.locator("#quotes")).to_contain_text("USD $41.00")
+                checks.append("Real market check prices against the logged StubHub listing only")
+                capture("real-market-check.png")
+                page.wait_for_timeout(1200)
                 page.locator('[data-case="0"]').click()
                 expect(page.locator(".result-price")).to_contain_text("51.50")
                 page.locator("#quote-file").set_input_files(

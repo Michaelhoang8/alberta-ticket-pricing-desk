@@ -649,6 +649,10 @@ function showCase() {
   const event = data.events.find((e) => e.event_id === l.event_id);
   $("#lot-id").textContent = l.lot_id;
   $("#lot-event").textContent = event ? `vs ${event.away_team}` : l.event_id;
+  $("#case-note").textContent =
+    c.data_kind === "observed_quotes"
+      ? "Real competitor prices: these quotes are resale listings read by hand from StubHub and SeatGeek on Nov 30 and Dec 1 and logged in the market log, kept in the currency shown. The holding is a paper position bought at the real box-office price."
+      : "";
   $("#lot-seat").textContent =
     `Section ${l.section}, row ${l.row}, ${l.quantity} tickets${event ? `, ${date(event.local_date, { month: "short", day: "numeric", year: "numeric" })}` : ""}`;
   $("#lot-map").innerHTML = arenaMap({
@@ -839,7 +843,7 @@ async function runReview() {
     ? c.quotes
         .map(
           (q) =>
-            `<tr><td>${esc(q.quote_id)}</td><td>${q.data_kind === "practice_assumption" ? "Practice quote" : esc(words(q.channel))}</td><td>${esc(q.quantity)}</td><td class="num">${money(q.price_cents)}</td><td class="${included.has(q.quote_id) ? "eligible" : "excluded"}">${included.has(q.quote_id) ? "Used" : esc(words((r.excluded_quotes.find((x) => x.quote_id === q.quote_id)?.reasons || ["Context only"]).join(", ")))}</td></tr>`,
+            `<tr><td>${esc(q.quote_id)}</td><td>${q.data_kind === "practice_assumption" ? "Practice quote" : esc(q.source || words(q.channel))}</td><td>${esc(q.section)}, row ${esc(q.row)}, ${esc(q.quantity)} seats</td><td class="num">${q.currency && q.currency !== "CAD" ? `${esc(q.currency)} ` : ""}${money(q.price_cents)}</td><td class="${included.has(q.quote_id) ? "eligible" : "excluded"}">${included.has(q.quote_id) ? "Used" : esc(words((r.excluded_quotes.find((x) => x.quote_id === q.quote_id)?.reasons || ["Context only"]).join(", ")))}</td></tr>`,
         )
         .join("")
     : '<tr><td colspan="5">No comparable quotes yet, so there is no suggested price. Import a quote CSV to review this lot.</td></tr>';

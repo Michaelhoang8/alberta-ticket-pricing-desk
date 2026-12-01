@@ -191,6 +191,62 @@ PRACTICE_CASES = (
 )
 
 
+# A paper lot priced against real competitor listings from the market log
+# (data/market-log/observations.csv and seat-prices.csv), read by hand from public
+# event pages. Kept exactly as seen: Nov 30 resale was shown in US dollars, so those
+# quotes stay in USD and the review must reject them. Times are UTC (Calgary + 7 h).
+REAL_MARKET_QUOTES = (
+    # quote_id, source, section, row, currency, price_cents, observed_at
+    ("SH-DEC01-205-10", "StubHub, Dec 1", "205", "10", "CAD", 5700, "2026-12-01T16:37:00Z"),
+    ("SH-DEC01-205-9", "StubHub, Dec 1", "205", "9", "CAD", 6000, "2026-12-01T16:37:00Z"),
+    ("SH-DEC01-206-10", "StubHub, Dec 1", "206", "10", "CAD", 5700, "2026-12-01T16:37:00Z"),
+    ("SH-NOV30-205-10", "StubHub, Nov 30", "205", "10", "USD", 4100, "2026-12-01T01:20:00Z"),
+    ("SG-NOV30-205-10", "SeatGeek, Nov 30", "205", "10", "USD", 4000, "2026-12-01T01:10:00Z"),
+)
+
+
+def real_market_case(event):
+    """Paper lot in section 205, row 10 for Dec 19, bought at the real box-office price."""
+    seat = {"event_id": event["event_id"], "section": "205", "row": "10"}
+    return {
+        "label": "Real market check",
+        "data_kind": "observed_quotes",
+        "lot": {
+            "lot_id": "PAPER-005",
+            **seat,
+            "quantity": 2,
+            # The real Nov 30 box-office checkout: C$83.70 for two.
+            "unit_cost_cents": 4185,
+            "asking_price_cents": 5900,
+            "seller_fee_bps": 1000,
+            "floor_margin_bps": 500,
+            "currency": "CAD",
+            "acquired_at": "2026-12-01T00:51:00Z",
+        },
+        "quotes": [
+            {
+                "quote_id": quote_id,
+                "event_id": event["event_id"],
+                "section": section,
+                "row": row,
+                "currency": currency,
+                "quantity": 2,
+                "price_cents": price,
+                "channel": "secondary",
+                "fee_basis": "all_in",
+                "comparable": True,
+                "observed_at": observed,
+                "source": source,
+                "data_kind": "observed_listing",
+            }
+            for quote_id, source, section, row, currency, price, observed in REAL_MARKET_QUOTES
+        ],
+        "event": {"event_id": event["event_id"], "start_time": event["start_time"]},
+        # Dec 1, 6:30 p.m. Calgary time: the Dec 1 listing is fresh, Nov 30's are over 24 h old.
+        "as_of": "2026-12-02T01:30:00Z",
+    }
+
+
 def practice_fixture(events):
     """Explicit invented paper positions; never presented as observed holdings."""
     cases = []
@@ -233,10 +289,14 @@ def practice_fixture(events):
                 "as_of": as_of,
             }
         )
+    december_19 = next((e for e in events if e["event_id"] == "cgy-20261219-colorado"), None)
+    if december_19:
+        cases.append(real_market_case(december_19))
     return {
         "disclosure": (
-            "Invented practice holdings and quotes attached to real scheduled events. "
-            "No actual purchases, listings, sales, or revenue lift."
+            "Invented practice holdings attached to real scheduled events. Quotes are "
+            "invented except in the real market check, which uses resale listings read by "
+            "hand from public pages. No actual purchases, listings, sales, or revenue lift."
         ),
         "cases": cases,
     }

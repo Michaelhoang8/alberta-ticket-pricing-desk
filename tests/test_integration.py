@@ -117,6 +117,22 @@ class ServiceTests(unittest.TestCase):
         # The input case is not mutated by the what-if.
         self.assertEqual(self.case["quotes"][0]["price_cents"], 5100)
 
+    def test_real_market_case_uses_only_the_matching_fresh_cad_listing(self):
+        case = practice_fixture(workbench()["events"])["cases"][4]
+        self.assertEqual(case["label"], "Real market check")
+        status, body = self.request("/api/review", case)
+        review = json.loads(body)
+        self.assertEqual(status, 200)
+        self.assertEqual(review["included_quote_ids"], ["SH-DEC01-205-10"])
+        self.assertEqual(review["secondary_median_cents"], 5700)
+        self.assertEqual(review["suggested_price_cents"], 5600)
+        reasons = {q["quote_id"]: q["reasons"] for q in review["excluded_quotes"]}
+        self.assertEqual(reasons["SH-DEC01-205-9"], ["different_row"])
+        self.assertEqual(reasons["SH-DEC01-206-10"], ["different_section"])
+        for quote_id in ("SH-NOV30-205-10", "SG-NOV30-205-10"):
+            self.assertIn("different_or_missing_currency", reasons[quote_id])
+            self.assertIn("stale_observation", reasons[quote_id])
+
     def test_review_and_durable_audit(self):
         status, body = self.request("/api/review", self.case)
         review = json.loads(body)

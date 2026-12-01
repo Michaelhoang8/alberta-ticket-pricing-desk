@@ -45,7 +45,7 @@ Sweeting, "Dynamic Pricing Behavior in Perishable Goods Markets: Evidence from S
 
 ## Section map
 
-The workbench's map of the 200 level is schematic and not to scale. Section order follows the venue's [seating map page](https://www.scotiabanksaddledome.com/?p=2102): sections 208–216 are on the east side and 221–228 with 201–203 on the west side, which places 204–207 and 217–220 at the two ends; numbering runs in order around the bowl. The venue doesn't publish sides for the 100 level, so it is drawn as an unlabelled inner ring. No third-party seat-map artwork is used.
+The workbench's map of the 200 level is schematic and not to scale. Section order follows the venue's [seating map page](https://www.scotiabanksaddledome.com/?p=2102): sections 208–216 are on the east side and 221–228 with 201–203 on the west side, which places 204–207 and 217–220 at the two ends; numbering runs in order around the bowl. The venue doesn't publish sides for the 100 level, so it is drawn as an unlabelled inner ring. No third-party seat-map artwork is used. Rows are drawn as rings running outward from the floor, about 24 per terrace section as described by third-party seating guides (corner sections run to about 26; the venue doesn't publish row counts). A dashed line marks row 9, where the Endzone Plus band begins, and each inventory lot marks its own row. Individual seats aren't drawn, because no source gives seat counts per row.
 
 ## Market log (real observations)
 

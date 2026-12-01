@@ -583,6 +583,39 @@ main {
 .arena-svg.compact .section-label {
   font-size: 32px;
 }
+.arena-svg .section.front {
+  fill: #fafbfc;
+}
+.arena-svg .section.marked-front {
+  fill: #c9d2de;
+  stroke: var(--navy);
+}
+.arena-svg .row-lines {
+  fill: none;
+  stroke: #d9e0e7;
+  stroke-width: 0.6;
+  pointer-events: none;
+}
+.arena-svg .section.hl ~ .row-lines {
+  stroke: rgba(255, 255, 255, 0.25);
+}
+.arena-svg .row-split {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+.arena-svg .floor-label {
+  fill: var(--navy);
+  font: 700 30px var(--display);
+}
+.arena-svg .row-mark {
+  fill: none;
+  stroke: var(--week);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
 .lot-map {
   width: 210px;
   flex: none;

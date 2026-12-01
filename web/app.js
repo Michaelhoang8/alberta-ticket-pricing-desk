@@ -158,7 +158,16 @@ function stadiumPoint(cx, cy, a, r, side, f) {
   const ox = side === 1 ? cx + a : cx - a;
   return [ox + r * Math.cos(t), cy + r * Math.sin(t)];
 }
-function arenaMap({ highlight = new Set(), phase = "advance", mark = null, compact = false }) {
+// Terrace sections have about 24 rows (third-party seating guide; corners run to 26).
+const ARENA_ROWS = 24;
+function arenaMap({
+  highlight = new Set(),
+  phase = "advance",
+  minRow = 9,
+  mark = null,
+  markRow = null,
+  compact = false,
+}) {
   const W = 540,
     H = 236,
     cx = 270,
@@ -166,10 +175,15 @@ function arenaMap({ highlight = new Set(), phase = "advance", mark = null, compa
     a = 150,
     rIn = 58,
     rOut = 108;
+  // Row 1 is nearest the floor; each row is a thin ring further out.
+  const rowR = (row) => rIn + ((rOut - rIn) * (row - 1)) / ARENA_ROWS;
+  const rSplit = rowR(minRow);
   const label = [];
-  let svg = `<svg viewBox="0 0 ${W} ${H}" class="arena-svg${compact ? " compact" : ""}" role="img" aria-label="Schematic Saddledome 200 level`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" class="arena-svg${compact ? " compact" : ""}" role="img" aria-label="Schematic Saddledome 200 level, rows ${minRow} and above outside the dashed line`;
   svg += highlight.size ? `; Endzone Plus sections ${[...highlight].join(", ")}` : "";
-  svg += mark ? `; this lot is in section ${esc(mark)}` : "";
+  svg += mark
+    ? `; this lot is in section ${esc(mark)}${markRow ? `, row ${esc(markRow)}` : ""}`
+    : "";
   svg += `">`;
   // Inner 100-level band and the playing floor.
   svg += `<rect class="bowl-100" x="${cx - a - 52}" y="${cy - 52}" width="${2 * a + 104}" height="104" rx="52"/>`;
@@ -178,32 +192,54 @@ function arenaMap({ highlight = new Set(), phase = "advance", mark = null, compa
   svg += `<circle class="floor-line" cx="${cx}" cy="${cy}" r="11"/>`;
   if (!compact)
     svg += `<text class="bowl-label" x="${cx}" y="${cy + 44}" text-anchor="middle">100 level</text>`;
+  const fmt = (pt) => pt.map((v) => v.toFixed(1)).join(",");
+  const arc = (side, f0, f1, r, steps) => {
+    const pts = [];
+    for (let k = 0; k <= steps; k++)
+      pts.push(stadiumPoint(cx, cy, a, r, side, f0 + ((f1 - f0) * k) / steps));
+    return pts;
+  };
+  const band = (side, f0, f1, r0, r1, steps) =>
+    [...arc(side, f0, f1, r1, steps), ...arc(side, f0, f1, r0, steps).reverse()].map(fmt).join(" ");
+  let rowLines = "",
+    split = "",
+    rowMark = "";
   ARENA_ORDER.forEach((group, side) => {
     group.forEach((section, i) => {
       const f0 = i / group.length,
         f1 = (i + 1) / group.length,
         steps = side % 2 ? 6 : 1;
-      const outer = [],
-        inner = [];
-      for (let k = 0; k <= steps; k++) {
-        const f = f0 + ((f1 - f0) * k) / steps;
-        outer.push(stadiumPoint(cx, cy, a, rOut, side, f));
-        inner.push(stadiumPoint(cx, cy, a, rIn, side, f));
+      const marked = String(section) === String(mark);
+      const plus = highlight.has(section);
+      const back = marked ? "marked" : plus ? `hl ${phase}` : "";
+      const front = marked ? "marked-front" : "";
+      svg += `<polygon class="section front ${front}" points="${band(side, f0, f1, rIn, rSplit, steps)}"><title>Section ${section}, rows 1–${minRow - 1}</title></polygon>`;
+      svg += `<polygon class="section back ${back}" points="${band(side, f0, f1, rSplit, rOut, steps)}"><title>Section ${section}, rows ${minRow}–${ARENA_ROWS}${plus ? " (Endzone Plus)" : ""}</title></polygon>`;
+      if (!compact) {
+        for (let row = 2; row <= ARENA_ROWS; row++) {
+          if (row === minRow) continue;
+          rowLines += `M${arc(side, f0, f1, rowR(row), steps).map(fmt).join("L")}`;
+        }
       }
-      const pts = [...outer, ...inner.reverse()]
-        .map((p) => p.map((v) => v.toFixed(1)).join(","))
-        .join(" ");
-      const cls =
-        String(section) === String(mark) ? "marked" : highlight.has(section) ? `hl ${phase}` : "";
-      svg += `<polygon class="section ${cls}" points="${pts}"><title>Section ${section}</title></polygon>`;
-      if (!compact || cls === "marked") {
-        const [tx, ty] = stadiumPoint(cx, cy, a, (rIn + rOut) / 2, side, (f0 + f1) / 2);
+      split += `M${arc(side, f0, f1, rSplit, steps).map(fmt).join("L")}`;
+      if (marked && markRow) {
+        const r = rowR(Math.min(Math.max(Number(markRow), 1), ARENA_ROWS) + 0.5);
+        rowMark = `<path class="row-mark" d="M${arc(side, f0, f1, r, steps).map(fmt).join("L")}"/>`;
+      }
+      if (!compact) {
+        const [tx, ty] = stadiumPoint(cx, cy, a, (rSplit + rOut) / 2, side, (f0 + f1) / 2);
         label.push(
-          `<text class="section-label ${cls}" x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle">${section}</text>`,
+          `<text class="section-label ${back}" x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle">${section}</text>`,
         );
       }
     });
   });
+  if (rowLines) svg += `<path class="row-lines" d="${rowLines}"/>`;
+  if (compact && mark)
+    label.push(
+      `<text class="floor-label" x="${cx}" y="${cy + 10}" text-anchor="middle">Section ${esc(mark)}${markRow ? `, row ${esc(markRow)}` : ""}</text>`,
+    );
+  svg += `<path class="row-split" d="${split}"/>` + rowMark;
   return svg + label.join("") + "</svg>";
 }
 
@@ -289,6 +325,7 @@ function renderCalendar() {
   $("#arena-map").innerHTML = arenaMap({
     highlight: new Set(prices.advance.sections),
     phase: data.events[selected].phase,
+    minRow: parseInt(prices.advance.row_rule, 10) || 9,
   });
   $(".section-chips").innerHTML = prices.advance.sections
     .map((section) => `<span>${esc(section)}</span>`)
@@ -379,7 +416,9 @@ function showCase() {
     `Section ${l.section}, row ${l.row}, ${l.quantity} tickets${event ? `, ${date(event.local_date, { month: "short", day: "numeric", year: "numeric" })}` : ""}`;
   $("#lot-map").innerHTML = arenaMap({
     highlight: new Set(data.primary_prices.find((p) => p.phase === "advance").sections),
+    minRow: parseInt(data.primary_prices.find((p) => p.phase === "advance").row_rule, 10) || 9,
     mark: l.section,
+    markRow: l.row,
     compact: true,
   });
   $("#unit-cost").value = (l.unit_cost_cents / 100).toFixed(2);

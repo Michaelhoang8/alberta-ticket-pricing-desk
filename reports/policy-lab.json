@@ -1,0 +1,273 @@
+{
+  "assumptions": {
+    "runs": 2000,
+    "seed": 20261203,
+    "quantity": 2,
+    "cost_per_ticket": 42.0,
+    "starting_ask": 48.0,
+    "seller_deductions": 0.1,
+    "minimum_margin": 0.05,
+    "listed_hours_before_game": 336,
+    "review_every_hours": 6,
+    "demand": "hourly hazard c*exp(-t/72), sells by puck drop 75% of the time at market",
+    "price_sensitivity": "interest halves at about 10% above market",
+    "market_levels": {
+      "strong": 52.0,
+      "soft": 45.0,
+      "weak": 36.0
+    },
+    "market_noise": 0.08,
+    "dip_scenario": {
+      "level": 5200,
+      "factor": 0.72,
+      "from_hours": 216,
+      "to_hours": 168
+    },
+    "escalations": "treated as holding the current price"
+  },
+  "policies": {
+    "strong": {
+      "Hold at ask": {
+        "expected_cash_recovered": 72.27,
+        "expected_profit": -11.73,
+        "sell_through": 0.837,
+        "average_sale_price": 48.0,
+        "share_sold_below_cost": 0.0
+      },
+      "Fixed cost + margin floor (v1)": {
+        "expected_cash_recovered": 67.99,
+        "expected_profit": -16.01,
+        "sell_through": 0.72,
+        "average_sale_price": 52.5,
+        "share_sold_below_cost": 0.0
+      },
+      "Stepped floors (v2, shipped)": {
+        "expected_cash_recovered": 69.5,
+        "expected_profit": -14.5,
+        "sell_through": 0.744,
+        "average_sale_price": 51.93,
+        "share_sold_below_cost": 0.016
+      },
+      "Match market, no floor": {
+        "expected_cash_recovered": 70.08,
+        "expected_profit": -13.92,
+        "sell_through": 0.763,
+        "average_sale_price": 51.03,
+        "share_sold_below_cost": 0.114
+      }
+    },
+    "soft": {
+      "Hold at ask": {
+        "expected_cash_recovered": 50.59,
+        "expected_profit": -33.41,
+        "sell_through": 0.586,
+        "average_sale_price": 48.0,
+        "share_sold_below_cost": 0.0
+      },
+      "Fixed cost + margin floor (v1)": {
+        "expected_cash_recovered": 43.79,
+        "expected_profit": -40.21,
+        "sell_through": 0.49,
+        "average_sale_price": 49.65,
+        "share_sold_below_cost": 0.0
+      },
+      "Stepped floors (v2, shipped)": {
+        "expected_cash_recovered": 52.76,
+        "expected_profit": -31.24,
+        "sell_through": 0.62,
+        "average_sale_price": 47.31,
+        "share_sold_below_cost": 0.144
+      },
+      "Match market, no floor": {
+        "expected_cash_recovered": 60.86,
+        "expected_profit": -23.14,
+        "sell_through": 0.767,
+        "average_sale_price": 44.06,
+        "share_sold_below_cost": 0.588
+      }
+    },
+    "weak": {
+      "Hold at ask": {
+        "expected_cash_recovered": 6.78,
+        "expected_profit": -77.22,
+        "sell_through": 0.079,
+        "average_sale_price": 48.0,
+        "share_sold_below_cost": 0.0
+      },
+      "Fixed cost + margin floor (v1)": {
+        "expected_cash_recovered": 6.78,
+        "expected_profit": -77.22,
+        "sell_through": 0.079,
+        "average_sale_price": 48.0,
+        "share_sold_below_cost": 0.0
+      },
+      "Stepped floors (v2, shipped)": {
+        "expected_cash_recovered": 25.78,
+        "expected_profit": -58.22,
+        "sell_through": 0.388,
+        "average_sale_price": 36.97,
+        "share_sold_below_cost": 0.328
+      },
+      "Match market, no floor": {
+        "expected_cash_recovered": 48.8,
+        "expected_profit": -35.2,
+        "sell_through": 0.775,
+        "average_sale_price": 34.98,
+        "share_sold_below_cost": 0.775
+      }
+    },
+    "strong with a 2-day dip": {
+      "Hold at ask": {
+        "expected_cash_recovered": 71.32,
+        "expected_profit": -12.68,
+        "sell_through": 0.826,
+        "average_sale_price": 48.0,
+        "share_sold_below_cost": 0.0
+      },
+      "Fixed cost + margin floor (v1)": {
+        "expected_cash_recovered": 66.51,
+        "expected_profit": -17.49,
+        "sell_through": 0.705,
+        "average_sale_price": 52.45,
+        "share_sold_below_cost": 0.0
+      },
+      "Stepped floors (v2, shipped)": {
+        "expected_cash_recovered": 68.01,
+        "expected_profit": -15.99,
+        "sell_through": 0.729,
+        "average_sale_price": 51.83,
+        "share_sold_below_cost": 0.017
+      },
+      "Match market, no floor": {
+        "expected_cash_recovered": 68.24,
+        "expected_profit": -15.76,
+        "sell_through": 0.763,
+        "average_sale_price": 49.69,
+        "share_sold_below_cost": 0.171
+      }
+    }
+  },
+  "cutoff_sensitivity": {
+    "grid": {
+      "break_even_hours": [
+        24,
+        48,
+        72,
+        96,
+        120
+      ],
+      "salvage_hours": [
+        6,
+        12,
+        24,
+        36,
+        48
+      ]
+    },
+    "expected_cash_recovered": {
+      "soft": [
+        [
+          46.43,
+          48.36,
+          null,
+          null,
+          null
+        ],
+        [
+          47.59,
+          49.33,
+          51.74,
+          53.47,
+          null
+        ],
+        [
+          49.14,
+          50.65,
+          52.76,
+          54.3,
+          55.35
+        ],
+        [
+          49.95,
+          51.34,
+          53.31,
+          54.77,
+          55.75
+        ],
+        [
+          50.71,
+          52.06,
+          53.88,
+          55.35,
+          56.25
+        ]
+      ],
+      "weak": [
+        [
+          12.79,
+          17.98,
+          null,
+          null,
+          null
+        ],
+        [
+          12.79,
+          17.98,
+          25.78,
+          30.85,
+          null
+        ],
+        [
+          12.79,
+          17.98,
+          25.78,
+          30.85,
+          34.6
+        ],
+        [
+          12.78,
+          17.97,
+          25.79,
+          30.86,
+          34.6
+        ],
+        [
+          12.78,
+          17.97,
+          25.79,
+          30.86,
+          34.6
+        ]
+      ]
+    }
+  },
+  "buy_side": [
+    {
+      "primary_markup": 0.1,
+      "all_in_cost": 35.2,
+      "break_even_resale_all_in": 39.11,
+      "box_office_game_day_all_in": 42.9,
+      "profit_per_ticket_at_cap": 3.41,
+      "return_on_cost_at_cap": 0.0969,
+      "break_even_sell_through_at_cap": 0.9117
+    },
+    {
+      "primary_markup": 0.2,
+      "all_in_cost": 38.4,
+      "break_even_resale_all_in": 42.67,
+      "box_office_game_day_all_in": 46.8,
+      "profit_per_ticket_at_cap": 3.72,
+      "return_on_cost_at_cap": 0.0969,
+      "break_even_sell_through_at_cap": 0.9117
+    },
+    {
+      "primary_markup": 0.3,
+      "all_in_cost": 41.6,
+      "break_even_resale_all_in": 46.22,
+      "box_office_game_day_all_in": 50.7,
+      "profit_per_ticket_at_cap": 4.03,
+      "return_on_cost_at_cap": 0.0969,
+      "break_even_sell_through_at_cap": 0.9117
+    }
+  ]
+}

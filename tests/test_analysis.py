@@ -1,0 +1,146 @@
+"""Checks for the analysis scripts: buy-side arithmetic and market-log validation."""
+
+import importlib.util
+from pathlib import Path
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_script(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+HAS_NUMPY = importlib.util.find_spec("numpy") is not None
+
+
+@unittest.skipUnless(HAS_NUMPY, "policy lab needs numpy (requirements-dev.txt)")
+class PolicyLabTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.lab = load_script("policy_lab")
+
+    def test_buy_side_break_even_is_independent_of_primary_fee(self):
+        rows = self.lab.buy_side()
+        # 32 / (39 x 0.9) = 0.9117 and 39 x 0.9 / 32 - 1 = 9.69%, whatever the fee.
+        self.assertEqual({r["break_even_sell_through_at_cap"] for r in rows}, {0.9117})
+        self.assertEqual({r["return_on_cost_at_cap"] for r in rows}, {0.0969})
+        twenty = next(r for r in rows if r["primary_markup"] == 0.20)
+        self.assertEqual(twenty["all_in_cost"], 38.4)
+        self.assertEqual(twenty["break_even_resale_all_in"], 42.67)
+
+    def test_demand_calibration(self):
+        import math
+
+        self.assertAlmostEqual(float(self.lab.acceptance(5000, 5000)), 1.0)
+        self.assertLess(float(self.lab.acceptance(5500, 5000)), 0.5)
+        # Priced at market the whole time, a lot sells by puck drop 75% of the time.
+        hazard = self.lab.C * self.lab.TAU * (1 - math.exp(-self.lab.HOURS / self.lab.TAU))
+        self.assertAlmostEqual(1 - math.exp(-hazard), 0.75)
+
+    def test_cutoff_patch_is_restored(self):
+        from ticketdesk import engine
+
+        original = engine.FLOOR_TIERS
+        with self.lab.tiers(48, 12):
+            self.assertEqual(engine.floor_tier(30).name, "break_even")
+            self.assertEqual(engine.floor_tier(10).name, "salvage")
+        self.assertIs(engine.FLOOR_TIERS, original)
+
+
+class PastResaleDataTests(unittest.TestCase):
+    """The published summary must follow from the transcribed rows and the stated flag rule."""
+
+    def test_summary_reconciles_to_rows(self):
+        import json
+        from statistics import median
+
+        data = json.loads((ROOT / "data/raw/seatdata_final_get_in.json").read_text())
+        games = data["games"]
+        regular = [g["final_get_in"] for g in games if g["game_type"] == "regular"]
+        base = median(regular)
+        for game in games:
+            price, regular_game = game["final_get_in"], game["game_type"] == "regular"
+            expected = regular_game and (price < 5 or price > 3 * base)
+            self.assertEqual(bool(game["flag"]), expected, game)
+        clean = [g["final_get_in"] for g in games if g["game_type"] == "regular" and not g["flag"]]
+        summary = data["summary"]
+        self.assertEqual(summary["clean_games"], len(clean))
+        self.assertEqual(summary["clean_median"], median(clean))
+        self.assertEqual((summary["clean_min"], summary["clean_max"]), (min(clean), max(clean)))
+        self.assertEqual(
+            (summary["regular_season_games"], summary["flagged"], summary["clean_median"]),
+            (19, 3, 28.5),
+        )
+
+
+class MarketLogTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.log = load_script("market_log")
+
+    def write(self, text):
+        handle = tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8")
+        handle.write(text)
+        handle.close()
+        self.addCleanup(Path(handle.name).unlink)
+        return Path(handle.name)
+
+    def test_committed_log_is_valid(self):
+        # Loading validates every row; each one must map to a real phase.
+        for row in self.log.load():
+            self.assertIn(row["phase"], {"advance", "game_week", "game_day", "closed"})
+
+    def test_rows_are_joined_to_the_box_office_phase(self):
+        header = ",".join(self.log.FIELDS)
+        rows = self.log.load(
+            self.write(
+                header + "\n"
+                "2026-12-14 18:00,cgy-20261219-colorado,primary,Ticketmaster,219,12,1,4320,3600,,\n"
+                "2026-12-14 18:05,cgy-20261219-colorado,secondary,StubHub,219,14,2,4100,,5,\n"
+            )
+        )
+        self.assertEqual([r["phase"] for r in rows], ["game_week", "game_week"])
+        self.assertEqual(rows[1]["box_office_base"], 3600)
+        self.assertAlmostEqual(self.log.primary_fee_rate(rows), 0.2)
+        # 4320 - 3600 x 1.05 = 540 cents of flat fees; game day: 3900 x 1.05 + 540.
+        self.assertAlmostEqual(self.log.primary_flat_fees(rows), 540)
+        self.assertEqual(self.log.box_office_all_in(3900, 540), 4635)
+
+    def test_blank_resale_price_records_no_listings(self):
+        header = ",".join(self.log.FIELDS)
+        rows = self.log.load(
+            self.write(
+                header + "\n"
+                "2026-11-30 17:51,cgy-20261219-colorado,secondary,Ticketmaster resale,205-221,,2,,,0,none\n"
+            )
+        )
+        self.assertIsNone(rows[0]["all_in"])
+        with self.assertRaisesRegex(ValueError, "line 2"):
+            self.log.load(
+                self.write(
+                    header + "\n"
+                    "2026-11-30 17:51,cgy-20261219-colorado,primary,Ticketmaster,221,10,2,,3200,,\n"
+                )
+            )
+
+    def test_bad_rows_fail_with_line_numbers(self):
+        header = ",".join(self.log.FIELDS)
+        for row, message in [
+            ("2026-12-14,cgy-20261219-colorado,secondary,X,219,1,2,4100,,,", "line 2"),
+            ("2026-12-14 18:00,no-such-event,secondary,X,219,1,2,4100,,,", "line 2"),
+            ("2026-12-14 18:00,cgy-20261219-colorado,resale,X,219,1,2,4100,,,", "line 2"),
+            ("2026-12-14 18:00,cgy-20261219-colorado,secondary,X,219,1,2,41.00,,,", "line 2"),
+        ]:
+            with self.subTest(row=row), self.assertRaisesRegex(ValueError, message):
+                self.log.load(self.write(header + "\n" + row + "\n"))
+        with self.assertRaises(ValueError):
+            self.log.load(self.write("wrong,header\n"))
+
+
+if __name__ == "__main__":
+    unittest.main()

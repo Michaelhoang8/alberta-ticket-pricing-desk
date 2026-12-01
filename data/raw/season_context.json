@@ -1,0 +1,36 @@
+{
+  "note": "Season-level demand context. 2024-25 is reconciled from the official NLL record book game rows; 2025-26 comes from secondary sources and is labeled as such.",
+  "venue_capacity": {"value": 19289, "venue": "Scotiabank Saddledome", "source": "https://en.wikipedia.org/wiki/2026_NLL_season", "basis": "secondary"},
+  "seasons": [
+    {
+      "season": "2024-25",
+      "home_games": 9,
+      "home_record": "3-6",
+      "home_attendance_total": 108777,
+      "home_attendance_mean": 12086.33,
+      "home_attendance_max": 16443,
+      "basis": "official",
+      "source": "data/historical_manifest.json (NLL Record Book 2025-26, printed pp. 271-272)"
+    },
+    {
+      "season": "2025-26",
+      "overall_record": "6-12",
+      "home_record": "3-6",
+      "league_finish": 11,
+      "made_playoffs": false,
+      "home_games": 9,
+      "home_attendance_total": 104489,
+      "home_attendance_mean_computed": 11609.89,
+      "home_attendance_mean_as_published": 11650,
+      "league_average_attendance": 7985,
+      "discrepancy": "The published table's average (11,650) does not equal its total / games (104,489 / 9 = 11,610). The computed mean is used; the total is unverified against an official source.",
+      "known_games": [
+        {"date": "2025-12", "opponent": "Buffalo Bandits", "result": "L 7-13", "attendance": 11715, "note": "home opener", "source": "https://ca.news.yahoo.com/4-takeaways-roughnecks-rough-home-134323732.html"},
+        {"date": "2026-03-14", "opponent": "Ottawa Black Bears", "result": "W 13-9", "attendance": 15296, "note": "St. Patrick's Day promotion", "source": "https://www.oursportscentral.com/sports/calgary-roughnecks/t-850"},
+        {"date": "2026-04-18", "opponent": "Colorado Mammoth", "result": "W 9-8", "attendance": 15340, "note": "regular-season finale", "source": "https://www.oursportscentral.com/services/releases/roughnecks-edge-out-mammoth-in-thrilling-9-8-finale/n-6350682"}
+      ],
+      "basis": "secondary",
+      "source": "https://en.wikipedia.org/wiki/2026_NLL_season; https://www.statscrew.com/lacrosse/stats/t-CGY/y-2026"
+    }
+  ]
+}

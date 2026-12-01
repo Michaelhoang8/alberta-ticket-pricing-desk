@@ -1,0 +1,191 @@
+{
+  "source": "https://seatdata.io/performers/calgary-roughnecks/",
+  "retrieved": "2026-12-01",
+  "basis": "third-party aggregator page, publicly viewable; values transcribed by hand",
+  "measure": "'Final Get-In': the last recorded cheapest resale listing for the whole building, as shown on the page",
+  "not_stated_by_source": [
+    "currency (likely USD for a US aggregator)",
+    "whether fees are included",
+    "when the final price was observed"
+  ],
+  "not_comparable_to": "Endzone Plus box-office prices: get-in is the cheapest seat anywhere in the building, and the currency and fee basis are unknown",
+  "flag_rule": "regular-season values under $5, or over 3x the regular-season median, are flagged and excluded from the summary",
+  "games": [
+    {
+      "local_date": "2024-04-20",
+      "opponent": "Panther City Lacrosse Club",
+      "game_type": "regular",
+      "final_get_in": 36,
+      "flag": null
+    },
+    {
+      "local_date": "2024-04-05",
+      "opponent": "Saskatchewan Rush",
+      "game_type": "regular",
+      "final_get_in": 29,
+      "flag": null
+    },
+    {
+      "local_date": "2024-03-22",
+      "opponent": "Albany FireWolves",
+      "game_type": "regular",
+      "final_get_in": 22,
+      "flag": null
+    },
+    {
+      "local_date": "2024-03-15",
+      "opponent": "San Diego Seals",
+      "game_type": "regular",
+      "final_get_in": 41,
+      "flag": null
+    },
+    {
+      "local_date": "2024-02-24",
+      "opponent": "Philadelphia Wings",
+      "game_type": "regular",
+      "final_get_in": 14,
+      "flag": null
+    },
+    {
+      "local_date": "2024-02-18",
+      "opponent": "Halifax Thunderbirds",
+      "game_type": "regular",
+      "final_get_in": 39,
+      "flag": null
+    },
+    {
+      "local_date": "2024-02-03",
+      "opponent": "Toronto Rock",
+      "game_type": "regular",
+      "final_get_in": 30,
+      "flag": null
+    },
+    {
+      "local_date": "2024-02-02",
+      "opponent": "New York Riptide",
+      "game_type": "regular",
+      "final_get_in": 11,
+      "flag": null
+    },
+    {
+      "local_date": "2024-01-22",
+      "opponent": "Albany FireWolves",
+      "game_type": "regular",
+      "final_get_in": 335,
+      "flag": "more than 3x the regular-season median: likely a stale or mispriced listing"
+    },
+    {
+      "local_date": "2023-12-30",
+      "opponent": "Las Vegas Desert Dogs",
+      "game_type": "regular",
+      "final_get_in": 184,
+      "flag": "more than 3x the regular-season median: likely a stale or mispriced listing"
+    },
+    {
+      "local_date": "2023-05-20",
+      "opponent": "Colorado Mammoth",
+      "game_type": "playoff",
+      "final_get_in": 37,
+      "flag": null
+    },
+    {
+      "local_date": "2023-05-13",
+      "opponent": "Colorado Mammoth",
+      "game_type": "playoff",
+      "final_get_in": 29,
+      "flag": null
+    },
+    {
+      "local_date": "2023-05-06",
+      "opponent": "Panther City Lacrosse Club",
+      "game_type": "playoff",
+      "final_get_in": 25,
+      "flag": null
+    },
+    {
+      "local_date": "2023-04-14",
+      "opponent": "Las Vegas Desert Dogs",
+      "game_type": "regular",
+      "final_get_in": 19,
+      "flag": null
+    },
+    {
+      "local_date": "2023-04-08",
+      "opponent": "Panther City Lacrosse Club",
+      "game_type": "regular",
+      "final_get_in": 27,
+      "flag": null
+    },
+    {
+      "local_date": "2023-03-17",
+      "opponent": "Saskatchewan Rush",
+      "game_type": "regular",
+      "final_get_in": 47,
+      "flag": null
+    },
+    {
+      "local_date": "2023-02-11",
+      "opponent": "Colorado Mammoth",
+      "game_type": "regular",
+      "final_get_in": 17,
+      "flag": null
+    },
+    {
+      "local_date": "2023-02-10",
+      "opponent": "Saskatchewan Rush",
+      "game_type": "regular",
+      "final_get_in": 15,
+      "flag": null
+    },
+    {
+      "local_date": "2023-01-28",
+      "opponent": "Toronto Rock",
+      "game_type": "regular",
+      "final_get_in": 28,
+      "flag": null
+    },
+    {
+      "local_date": "2023-01-14",
+      "opponent": "San Diego Seals",
+      "game_type": "regular",
+      "final_get_in": 1,
+      "flag": "below $5: likely a placeholder or error listing"
+    },
+    {
+      "local_date": "2022-12-30",
+      "opponent": "San Diego Seals",
+      "game_type": "regular",
+      "final_get_in": 43,
+      "flag": null
+    },
+    {
+      "local_date": "2022-12-10",
+      "opponent": "Vancouver Warriors",
+      "game_type": "regular",
+      "final_get_in": 29,
+      "flag": null
+    },
+    {
+      "local_date": "2022-11-26",
+      "opponent": "Saskatchewan Rush",
+      "game_type": "preseason",
+      "final_get_in": 9,
+      "flag": null
+    }
+  ],
+  "summary": {
+    "regular_season_games": 19,
+    "flagged": 3,
+    "clean_games": 16,
+    "clean_min": 11,
+    "clean_max": 47,
+    "clean_median": 28.5,
+    "clean_mean": 27.94,
+    "clean_at_or_above_40": 3,
+    "playoff_final_get_in": [
+      37,
+      29,
+      25
+    ]
+  }
+}

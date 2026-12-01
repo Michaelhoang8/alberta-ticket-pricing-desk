@@ -1360,3 +1360,82 @@ footer {
     transition: none !important;
   }
 }
+
+/* Price-by-seat view of the seating chart. */
+.map-toggle {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.map-toggle button {
+  border: 0;
+  background: var(--panel);
+  color: var(--text);
+  font: 600 14px var(--body);
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.map-toggle button + button {
+  border-left: 1px solid var(--rule);
+}
+.map-toggle button[aria-pressed="true"] {
+  background: var(--navy);
+  color: #fff;
+}
+.arena-svg .section.price.tier-0,
+.swatch.tier-0 {
+  fill: #14233b;
+  background: #14233b;
+}
+.arena-svg .section.price.tier-1,
+.swatch.tier-1 {
+  fill: #2f6f8f;
+  background: #2f6f8f;
+}
+.arena-svg .section.price.tier-2,
+.swatch.tier-2 {
+  fill: #8fbdd2;
+  background: #8fbdd2;
+}
+.arena-svg .section.price.tier-3,
+.swatch.tier-3 {
+  fill: #cfe3ec;
+  background: #cfe3ec;
+}
+.arena-svg .section.price.unseen,
+.swatch.unseen {
+  fill: #f4f6f8;
+  background: #f4f6f8;
+}
+.arena-svg .section-label.tier-0,
+.arena-svg .section-label.tier-1,
+.arena-svg .lower-label.tier-0,
+.arena-svg .lower-label.tier-1 {
+  fill: #fff;
+}
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text);
+}
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #c4cdd6;
+  border-radius: 3px;
+}
+.price-insight {
+  margin-top: 12px;
+  color: var(--text);
+}

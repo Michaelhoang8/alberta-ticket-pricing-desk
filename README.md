@@ -96,9 +96,9 @@ The review rejects observations over 24 hours old (6 hours on game day) or dated
 
 ## Validation and evidence
 
-- 60 Python tests cover price/date boundaries, fee floors, the perishable floor schedule and its tier boundaries, exact money calculations, stale or incomparable quotes, blocked and below-cost decisions, CSV import edge cases (Excel BOM, non-ASCII digits, formula injection), host/origin checks, the HTTP service and audit-log immutability, plus the buy-side arithmetic, simulator calibration and market-log validation.
+- 62 Python tests cover price/date boundaries, fee floors, the perishable floor schedule and its tier boundaries, exact money calculations, stale or incomparable quotes, blocked and below-cost decisions, CSV import edge cases (Excel BOM, non-ASCII digits, formula injection), host/origin checks, the HTTP service and audit-log immutability, plus the buy-side arithmetic, simulator calibration, market-log and seat-price validation.
 - 15 workbook checks recalculate the delivered formulas in LibreOffice across phase boundaries, blank and typed-text review dates, the last copied row, historical statistics and source fares. [Workbook evidence](tests/workbook-validation.json)
-- 15 browser checks exercise date controls, all four inventory cases, the below-cost acknowledgment, an in-flight input change, quote import, decision persistence/export, a 390px mobile layout, and zero page or console errors. [Browser evidence](tests/browser-validation.json)
+- 16 browser checks exercise date controls, the price-by-seat map, all four inventory cases, the below-cost acknowledgment, an in-flight input change, quote import, decision persistence/export, a 390px mobile layout, and zero page or console errors. [Browser evidence](tests/browser-validation.json)
 - [GitHub Actions](.github/workflows/test.yml) runs the suite on Python 3.10 and 3.12, checks formatting with Black and verifies that every generated data and report file is reproduced byte-for-byte. It does not claim native Excel testing.
 
 Screenshots show actual app renders or the delivered workbook rendered by LibreOffice. The video is an **automated demonstration**, not a recording of manual development or live trading. [Recording disclosure](docs/recordings/README.md)

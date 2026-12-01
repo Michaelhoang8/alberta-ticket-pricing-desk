@@ -89,6 +89,17 @@ def main():
                 expect(page.locator("#current-price")).to_contain_text("32")
                 checks.append("Initial official base price CAD32")
                 capture("price-calendar.png")
+                page.locator('[data-map="prices"]').click()
+                expect(page.locator(".price-insight")).to_contain_text("40% less")
+                expect(page.locator(".arena-svg .section.price.tier-0")).to_have_count(7)
+                checks.append(
+                    "Price-by-seat map shows recorded box-office tiers and the row-9 step"
+                )
+                page.locator(".section-detail").screenshot(
+                    path=str(screenshots / "price-by-seat.png"), animations="disabled"
+                )
+                captures.append("price-by-seat.png")
+                page.locator('[data-map="offer"]').click()
                 page.wait_for_timeout(1600)
                 page.locator("#as-of").fill("2026-12-14")
                 page.locator("#as-of").dispatch_event("change")
@@ -269,7 +280,7 @@ def main():
                 expect(rp.locator('[data-phase="game_week"] strong')).to_have_text("C$38")
                 expect(rp.locator(".calendar-footer span:nth-child(2) b")).to_have_text("20.6%")
                 expect(rp.locator(".snapshot small")).to_contain_text("26 Nov 2026")
-                expect(rp.locator(".section-detail h3 + p")).to_have_text("Rows 10 and above")
+                expect(rp.locator(".offer-text h3 + p")).to_have_text("Rows 10 and above")
                 checks.append(
                     "Refreshed source prices, row scope and timestamp update all derived labels"
                 )

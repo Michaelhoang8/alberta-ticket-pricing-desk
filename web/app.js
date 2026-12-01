@@ -140,9 +140,10 @@ window.addEventListener("resize", () => {
 
 /* Saddledome seating chart, drawn in the app's own style (not to scale).
    200 level: venue seating map (208-216 east, 221-228 and 201-203 west, so 204-207
-   and 217-220 at the ends). Press levels: venue (PL1-9 west, PL10-19 east upper).
-   100-level order: third-party seating chart (RateYourSeats). Each list runs
-   clockwise from the top-left corner: east side, south end, west side, north end. */
+   and 217-220 at the ends). 100-level and press-level positions: third-party seating
+   chart (RateYourSeats), checked against Ticketmaster's event map on 1 Dec 2026. Each
+   list runs clockwise from the top-left corner: east side, south end, west side,
+   north end; the bottom side is drawn right to left. */
 const ARENA_ORDER = [
   [216, 215, 214, 213, 212, 211, 210, 209, 208],
   [207, 206, 205, 204],
@@ -156,7 +157,7 @@ const LOWER_ORDER = [
   [118, 117, 116, 115, 114, 113],
 ];
 const PRESS_EAST = [10, 11, 12, 13, 14, 15, 16, 17, 18];
-const PRESS_WEST = [9, 8, 7, 6, 5, 4, 3, 2, 1];
+const PRESS_WEST = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 // Terrace sections have about 24 rows (third-party seating guides; corners run to 26).
 const ARENA_ROWS = 24;
 function stadiumPoint(cx, cy, a, r, side, f) {
@@ -175,7 +176,20 @@ function arenaMap({
   mark = null,
   markRow = null,
   compact = false,
+  prices = null,
 }) {
+  // prices: {section: {all, front, back}} in cents; colours sections by price tier.
+  const tiers = prices
+    ? [...new Set(Object.values(prices).flatMap((p) => Object.values(p)))].sort((x, y) => y - x)
+    : [];
+  const priceAt = (section, part) => {
+    const p = prices && prices[section];
+    return p ? (p[part] ?? p.all ?? null) : null;
+  };
+  const tierClass = (cents) =>
+    cents == null ? "price unseen" : `price tier-${tiers.indexOf(cents)}`;
+  const priceNote = (cents) =>
+    prices ? (cents == null ? ", not checked" : `, ${cad(cents)}`) : "";
   const W = 700,
     H = 400,
     cx = 350,
@@ -239,10 +253,12 @@ function arenaMap({
       const f0 = i / group.length,
         f1 = (i + 1) / group.length,
         steps = side % 2 ? 5 : 1;
-      svg += `<polygon class="section lower" points="${band(side, f0, f1, lowIn, lowOut, steps)}"><title>Section ${section}</title></polygon>`;
+      const cents = priceAt(section, "all"),
+        tier = prices ? tierClass(cents) : "";
+      svg += `<polygon class="section lower ${tier}" points="${band(side, f0, f1, lowIn, lowOut, steps)}"><title>Section ${section}${priceNote(cents)}</title></polygon>`;
       if (!compact) {
         const [tx, ty] = stadiumPoint(cx, cy, a, (lowIn + lowOut) / 2, side, (f0 + f1) / 2);
-        text(tx, ty, section, "lower-label");
+        text(tx, ty, section, `lower-label ${tier}`);
       }
     });
   });
@@ -258,9 +274,12 @@ function arenaMap({
         steps = side % 2 ? 6 : 1;
       const marked = String(section) === String(mark);
       const plus = highlight.has(section);
-      const back = marked ? "marked" : plus ? `hl ${phase}` : "";
-      svg += `<polygon class="section front ${marked ? "marked-front" : ""}" points="${band(side, f0, f1, rIn, rSplit, steps)}"><title>Section ${section}, rows 1–${minRow - 1}</title></polygon>`;
-      svg += `<polygon class="section back ${back}" points="${band(side, f0, f1, rSplit, rOut, steps)}"><title>Section ${section}, rows ${minRow}–${ARENA_ROWS}${plus ? " (Endzone Plus)" : ""}</title></polygon>`;
+      const frontCents = priceAt(section, "front"),
+        backCents = priceAt(section, "back");
+      const back = prices ? tierClass(backCents) : marked ? "marked" : plus ? `hl ${phase}` : "";
+      const front = prices ? tierClass(frontCents) : marked ? "marked-front" : "";
+      svg += `<polygon class="section front ${front}" points="${band(side, f0, f1, rIn, rSplit, steps)}"><title>Section ${section}, rows 1–${minRow - 1}${priceNote(frontCents)}</title></polygon>`;
+      svg += `<polygon class="section back ${back}" points="${band(side, f0, f1, rSplit, rOut, steps)}"><title>Section ${section}, rows ${minRow}–${ARENA_ROWS}${plus ? " (Endzone Plus)" : ""}${priceNote(backCents)}</title></polygon>`;
       if (!compact)
         for (let row = 2; row <= ARENA_ROWS; row++)
           if (row !== minRow)
@@ -357,6 +376,80 @@ function renderStaircase(e, prices) {
   return svg + "</svg>";
 }
 
+/* Seat prices: hand-recorded box-office prices by section for one game. */
+let mapMode = "offer";
+const SEAT_PRICE_EVENT = "cgy-20261219-colorado";
+function seatPriceView() {
+  const rows = (data.seat_prices || []).filter((r) => r.event_id === SEAT_PRICE_EVENT);
+  const primary = rows.filter((r) => r.channel === "primary");
+  const prices = {};
+  primary.forEach((r) => {
+    const p = (prices[r.section] ||= {});
+    p[r.band] = Math.min(p[r.band] ?? Infinity, r.price_cents);
+  });
+  // The largest price step across the row-9 line inside one section.
+  const span = (rows) => {
+    const [lo, hi] = String(rows).split("-").map(Number);
+    return (hi || lo || 0) - (lo || 0);
+  };
+  let step = null;
+  primary
+    .filter((r) => r.band === "front")
+    .forEach((front) => {
+      const back = primary.find((r) => r.section === front.section && r.band === "back");
+      if (!back) return;
+      const drop = 1 - back.price_cents / front.price_cents;
+      if (
+        !step ||
+        drop > step.drop ||
+        (drop === step.drop && span(front.rows) >= span(step.front.rows))
+      )
+        step = { front, back, drop };
+    });
+  const resale = rows.filter((r) => r.channel === "secondary").map((r) => r.price_cents);
+  return { prices, step, resale, observed: primary.length ? primary[0].observed_at_local : null };
+}
+function renderArena(prices) {
+  const view = mapMode === "prices" ? seatPriceView() : null;
+  $("#arena-map").innerHTML = arenaMap({
+    highlight: new Set(prices.advance.sections),
+    phase: data.events[selected].phase,
+    minRow: parseInt(prices.advance.row_rule, 10) || 9,
+    prices: view ? view.prices : null,
+  });
+  document
+    .querySelectorAll("[data-map]")
+    .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.map === mapMode)));
+  $(".offer-text").hidden = !!view;
+  $(".price-text").hidden = !view;
+  if (!view) {
+    $("#map-legend").innerHTML = "";
+    return;
+  }
+  const tiers = [...new Set(Object.values(view.prices).flatMap((p) => Object.values(p)))].sort(
+    (x, y) => y - x,
+  );
+  $("#map-legend").innerHTML =
+    tiers.map((c, i) => `<span><i class="swatch tier-${i}"></i>${cad(c)}</span>`).join("") +
+    '<span><i class="swatch unseen"></i>Not checked</span>';
+  const s = view.step;
+  const rowText = (rows) => esc(String(rows).replace("-", "–"));
+  let insight = s
+    ? `Section ${esc(s.front.section)}: rows ${rowText(s.front.rows)} are ${cad(s.front.price_cents)} at the box office, rows ${rowText(s.back.rows)} are ${cad(s.back.price_cents)}. One row further back costs ${Math.round(s.drop * 100)}% less.`
+    : "";
+  if (view.resale.length) {
+    const lo = Math.min(...view.resale),
+      hi = Math.max(...view.resale);
+    insight += ` On StubHub, the cheapest resale in those Endzone Plus rows was ${hi > lo ? `${cad(lo)} to ${cad(hi)}` : cad(lo)}, above the box office for the same seats.`;
+  }
+  $(".price-insight").textContent = insight;
+  if (view.observed) {
+    const day = view.observed.slice(0, 10);
+    $(".price-text h3 + p").textContent =
+      `Dec 19 vs Colorado, as listed on Ticketmaster ${date(day, { month: "short" })} ${date(day, { day: "numeric" })}`;
+  }
+}
+
 function renderCalendar() {
   const prices = Object.fromEntries(data.primary_prices.map((p) => [p.phase, p]));
   document.querySelectorAll("[data-phase]").forEach((node) => {
@@ -368,15 +461,11 @@ function renderCalendar() {
   const increase = (prices.game_day.price_cents / prices.advance.price_cents - 1) * 100;
   document.querySelector(".calendar-footer span:nth-child(2) b").textContent =
     `${increase.toFixed(1)}%`;
-  $("#arena-map").innerHTML = arenaMap({
-    highlight: new Set(prices.advance.sections),
-    phase: data.events[selected].phase,
-    minRow: parseInt(prices.advance.row_rule, 10) || 9,
-  });
+  renderArena(prices);
   $(".section-chips").innerHTML = prices.advance.sections
     .map((section) => `<span>${esc(section)}</span>`)
     .join("");
-  document.querySelector(".section-detail h3 + p").textContent =
+  document.querySelector(".offer-text h3 + p").textContent =
     `Rows ${prices.advance.row_rule.replace("+", "")} and above`;
   const observed = prices.advance.observed_at.slice(0, 10),
     stamp = `${date(observed, { day: "numeric" })} ${date(observed, { month: "short" })} ${observed.slice(0, 4)}`;
@@ -705,6 +794,12 @@ function renderHistory() {
 }
 
 /* Review date. */
+document.querySelectorAll("[data-map]").forEach((button) =>
+  button.addEventListener("click", () => {
+    mapMode = button.dataset.map;
+    renderCalendar();
+  }),
+);
 $("#as-of").addEventListener("change", async (e) => {
   const version = ++calendarVersion;
   try {

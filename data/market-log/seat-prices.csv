@@ -1,0 +1,45 @@
+observed_at_local,event_id,channel,source,ticket_type,section,band,rows,price_cents,price_basis
+2026-12-01 10:05,cgy-20261219-colorado,primary,Ticketmaster,Adult,115,all,,9842,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:05,cgy-20261219-colorado,primary,Ticketmaster,Adult,116,all,,9842,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:05,cgy-20261219-colorado,primary,Ticketmaster,Adult,117,all,,9842,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:05,cgy-20261219-colorado,primary,Ticketmaster,Adult,119,all,,9842,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:05,cgy-20261219-colorado,primary,Ticketmaster,Adult,120,all,,9842,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:05,cgy-20261219-colorado,primary,Ticketmaster,Adult,121,all,,9842,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:05,cgy-20261219-colorado,primary,Ticketmaster,Adult,122,all,,9842,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,102,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,103,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,104,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,105,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,106,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,201,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,202,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,208,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,209,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,210,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,211,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,212,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,213,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,214,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,215,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,216,all,,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,207,front,7-8,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,217,front,3-4,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,218,front,2-8,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Adult,219,front,2-8,6595,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Endzone Plus,204,back,9-15,3960,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Endzone Plus,205,back,9-15,3960,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Endzone Plus,206,back,9-15,3960,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Endzone Plus,207,back,9-15,3960,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Endzone Plus,217,back,9-15,3960,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Endzone Plus,218,back,9-15,3960,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Endzone Plus,219,back,9-15,3960,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Endzone Plus,220,back,9-15,3960,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 10:10,cgy-20261219-colorado,primary,Ticketmaster,Endzone Plus,221,back,9-15,3960,"listed per ticket incl. service fee and GST, before the C$4.50 order fee"
+2026-12-01 09:37,cgy-20261219-colorado,secondary,StubHub,Resale,204,back,10,5700,all-in incl. fees
+2026-12-01 09:37,cgy-20261219-colorado,secondary,StubHub,Resale,205,back,10,5700,all-in incl. fees
+2026-12-01 09:37,cgy-20261219-colorado,secondary,StubHub,Resale,206,back,10,5700,all-in incl. fees
+2026-12-01 09:37,cgy-20261219-colorado,secondary,StubHub,Resale,207,back,10,5700,all-in incl. fees
+2026-12-01 09:37,cgy-20261219-colorado,secondary,StubHub,Resale,217,back,10,5700,all-in incl. fees
+2026-12-01 09:37,cgy-20261219-colorado,secondary,StubHub,Resale,219,back,10,5700,all-in incl. fees
+2026-12-01 09:37,cgy-20261219-colorado,secondary,StubHub,Resale,220,back,10,5700,all-in incl. fees
+2026-12-01 09:37,cgy-20261219-colorado,secondary,StubHub,Resale,205,back,9,6000,all-in incl. fees

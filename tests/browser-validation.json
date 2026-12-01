@@ -1,9 +1,10 @@
 {
-  "captured_at_utc": "2026-12-01T01:41:44.855963+00:00",
+  "captured_at_utc": "2026-12-01T20:56:45.717540+00:00",
   "browser": "Chromium 158.0.8127.88 via Playwright",
-  "checks_passed": 15,
+  "checks_passed": 16,
   "checks": [
     "Initial official base price CAD32",
+    "Price-by-seat map shows recorded box-office tiers and the row-9 step",
     "Game-week Monday changes real primary base to CAD36",
     "Game-day precedence changes base to CAD39",
     "Changed inputs invalidate in-flight review and disable save",
@@ -25,11 +26,15 @@
   "screenshots": [
     {
       "file": "price-calendar.png",
-      "sha256": "a7ed37df1ce0cb2c1f2c6aa0eb9a1c96410bf7f96d0ff3617c1122426a7c1250"
+      "sha256": "f934b4eee6798075c68828a0ac52f4d339c02867fc77fd5cc3711694db2eda74"
+    },
+    {
+      "file": "price-by-seat.png",
+      "sha256": "d142fdffb7da2142a607dc7c92828ce1a677f02e2c70f178efee9367d269492c"
     },
     {
       "file": "game-day-pricing.png",
-      "sha256": "4f8f0646db6e59d75a1b63dc6f5b145b75ef187a9ed7229e6eec5468d03a6001"
+      "sha256": "375a907315f6e05dc8a960cd6cd6a3c1d436164f932970b6d6c2861ff2d094c7"
     },
     {
       "file": "inventory-review.png",
@@ -45,7 +50,7 @@
     },
     {
       "file": "decision-log.png",
-      "sha256": "5f1b92526840f1baf9b4a0d3ed7d09e7a70cef347b7bd01d7542a692f5bfae32"
+      "sha256": "2e7b62530bd9324b5b0a9071c8990022b847afa91abe99fdd5a0c237f8f8e738"
     },
     {
       "file": "attendance-history.png",
@@ -53,7 +58,7 @@
     },
     {
       "file": "mobile-calendar.png",
-      "sha256": "b75d3b5d6dba0cd2af62bb07904ea31097426744ebb7819868420b046005d56f"
+      "sha256": "41d4baec524070a0ac612307ddc9acd52714cf73dbc17bd46c7e3e6883c4c9c2"
     }
   ]
 }

@@ -144,3 +144,36 @@ class MarketLogTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SeatPriceTests(unittest.TestCase):
+    def test_recorded_seat_prices_load_and_show_the_row_nine_step(self):
+        from ticketdesk.pipeline import seat_prices
+
+        rows = seat_prices()
+        self.assertTrue(rows)
+        primary = {
+            (r["section"], r["band"]): r["price_cents"] for r in rows if r["channel"] == "primary"
+        }
+        # Same section, either side of the Endzone Plus line (row 9).
+        self.assertEqual(primary[("219", "front")], 6595)
+        self.assertEqual(primary[("219", "back")], 3960)
+        self.assertTrue(all(r["price_cents"] > 0 for r in rows))
+
+    def test_seat_price_rows_are_validated(self):
+        import tempfile
+        from ticketdesk.pipeline import SEAT_PRICE_FIELDS, seat_prices
+
+        header = ",".join(SEAT_PRICE_FIELDS)
+        bad = "2026-12-01 10:00,cgy-20261219-colorado,primary,Ticketmaster,Adult,219,middle,,6595,x"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "seat-prices.csv"
+            path.write_text(header + "\n" + bad + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "band"):
+                seat_prices(path)
+            path.write_text(
+                header + "\n" + bad.replace("middle", "front").replace("6595", "0") + "\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "price_cents"):
+                seat_prices(path)

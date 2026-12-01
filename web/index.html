@@ -78,25 +78,44 @@
         <div class="calendar-lower">
           <div class="section-detail">
             <div class="section-text">
-              <h3>Eligible Endzone Plus seats</h3>
-              <p>Rows 9 and above</p>
-              <div class="section-chips" aria-label="Eligible sections"></div>
-              <p class="footnote">
-                Sections from the published Endzone Plus offer, coloured by today's box-office
-                phase. Ticketmaster also labels section 204 as Endzone Plus. Seat availability isn't
-                published.
-              </p>
+              <div class="offer-text">
+                <h3>Eligible Endzone Plus seats</h3>
+                <p>Rows 9 and above</p>
+                <div class="section-chips" aria-label="Eligible sections"></div>
+                <p class="footnote">
+                  Sections from the published Endzone Plus offer, coloured by today's box-office
+                  phase. Ticketmaster also labels section 204 as Endzone Plus. Seat availability
+                  isn't published.
+                </p>
+              </div>
+              <div class="price-text" hidden>
+                <h3>Box-office price by seat</h3>
+                <p>Dec 19 vs Colorado, as listed on Ticketmaster</p>
+                <p class="price-insight"></p>
+                <p class="footnote">
+                  Per ticket, including the service fee and GST, before the C$4.50 order fee. Read
+                  by hand from one view of the public event page; grey sections weren't checked.
+                </p>
+              </div>
               <a id="ticket-link" class="text-link" href="#" target="_blank" rel="noreferrer"
                 >Official event page</a
               >
             </div>
             <figure class="arena">
+              <div class="map-toggle" role="group" aria-label="Map view">
+                <button type="button" data-map="offer" aria-pressed="true">
+                  Endzone Plus offer
+                </button>
+                <button type="button" data-map="prices" aria-pressed="false">Price by seat</button>
+              </div>
               <div id="arena-map"></div>
+              <div id="map-legend" class="map-legend" aria-label="Price key"></div>
               <figcaption>
                 Seating chart drawn for this app, not to scale. Rows 9 and above, the Endzone Plus
                 band, sit outside the dashed line. 200-level sides follow the venue's seating map;
-                the 100-level and press-level order and about 24 rows per terrace section come from
-                third-party seating charts.
+                100-level and press-level positions come from a third-party seating chart and match
+                Ticketmaster's event map; about 24 rows per terrace section is a third-party
+                estimate.
               </figcaption>
             </figure>
           </div>

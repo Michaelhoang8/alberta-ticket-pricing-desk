@@ -19,6 +19,48 @@ def records(value, key):
     return value if isinstance(value, list) else value.get(key, [])
 
 
+SEAT_PRICE_FIELDS = [
+    "observed_at_local",
+    "event_id",
+    "channel",
+    "source",
+    "ticket_type",
+    "section",
+    "band",
+    "rows",
+    "price_cents",
+    "price_basis",
+]
+
+
+def seat_prices(path=ROOT / "data/market-log/seat-prices.csv"):
+    """Hand-recorded prices by section, read from one view of each public event page.
+
+    band: "front" = rows below the Endzone Plus line (row 9), "back" = row 9 and above,
+    "all" = the whole section at one price (or no row detail seen).
+    """
+    path = Path(path)
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if reader.fieldnames != SEAT_PRICE_FIELDS:
+            raise ValueError(f"Expected columns {SEAT_PRICE_FIELDS}, found {reader.fieldnames}")
+        rows = []
+        for line, row in enumerate(reader, 2):
+            if row["channel"] not in ("primary", "secondary"):
+                raise ValueError(f"{path.name} line {line}: channel must be primary or secondary")
+            if row["band"] not in ("all", "front", "back"):
+                raise ValueError(f"{path.name} line {line}: band must be all, front or back")
+            if not (row["section"].isascii() and row["section"].isdigit()):
+                raise ValueError(f"{path.name} line {line}: section must be a number")
+            price = row["price_cents"].strip()
+            if not (price.isascii() and price.isdigit()) or int(price) <= 0:
+                raise ValueError(f"{path.name} line {line}: price_cents must be a positive integer")
+            rows.append({**row, "price_cents": int(price)})
+    return rows
+
+
 def workbench(as_of=SNAPSHOT_DATE):
     events = records(read_json(ROOT / "data/processed/events.json"), "events")
     prices = records(read_json(ROOT / "data/processed/primary_prices.json"), "prices")
@@ -42,6 +84,7 @@ def workbench(as_of=SNAPSHOT_DATE):
         "all_events_count": len(events),
         "primary_prices": prices,
         "historical_context": read_json(historical) if historical.exists() else None,
+        "seat_prices": seat_prices(),
         "source_url": "https://calgaryroughnecks.com/endzone-plus/",
         "schedule_url": "https://calgaryroughnecks.com/events/",
         "data_note": "Published base prices exclude fees and taxes. Availability and resale transactions are not observed.",

@@ -5,6 +5,9 @@ These are actual captures of the local workbench (Chromium via Playwright) and L
 ## Published-price calendar
 ![Price calendar](screenshots/price-calendar.png)
 
+## Box-office price by seat (Dec 19, read Dec 1)
+![Price by seat](screenshots/price-by-seat.png)
+
 ## Practice inventory review
 ![Pricing review](screenshots/inventory-review.png)
 

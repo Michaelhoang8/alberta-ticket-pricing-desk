@@ -268,7 +268,7 @@ def build():
         "source_url",
     ]
     with (ROOT / "reports/price-calendar.csv").open("w", newline="", encoding="utf-8") as out:
-        writer = csv.DictWriter(out, fieldnames=fields, extrasaction="ignore")
+        writer = csv.DictWriter(out, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         writer.writerows(data["events"])
     db = sqlite3.connect(ROOT / "runtime/analysis.sqlite")

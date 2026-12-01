@@ -96,8 +96,8 @@ def tiers(break_even_hours, salvage_hours):
         engine.FLOOR_TIERS = original
 
 
-def engine_policy(ask, market_cents, hours_left, held_hours):
-    """One review with the shipped engine; escalations are treated as 'hold'."""
+def engine_review(ask, market_cents, hours_left, held_hours):
+    """One review with the shipped engine; returns the full result."""
     start = datetime(2026, 12, 20, 2, tzinfo=timezone.utc)
     now = start - timedelta(hours=hours_left)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -131,10 +131,36 @@ def engine_policy(ask, market_cents, hours_left, held_hours):
         }
         for i, f in enumerate((0.96, 1.0, 1.04))
     ]
-    result = engine.review_lot(
+    return engine.review_lot(
         lot, quotes, {"event_id": "sim", "start_time": start.strftime("%Y-%m-%dT%H:%M:%SZ")}, stamp
     )
-    return result["suggested_price_cents"] or ask
+
+
+def engine_policy(ask, market_cents, hours_left, held_hours):
+    """The shipped policy (v2); escalations are treated as 'hold'."""
+    return engine_review(ask, market_cents, hours_left, held_hours)["suggested_price_cents"] or ask
+
+
+PERSISTENCE_HOURS = 48
+
+
+def persistent_policy(ask, market_cents, hours_left, held_hours, recent_high):
+    """Candidate v3: v2's floors, but a market that has stayed below the floor for
+    PERSISTENCE_HOURS is treated as the real market rather than a dip. The lot then
+    follows the market (median less C$1) within the same per-review change limit.
+    """
+    result = engine_review(ask, market_cents, hours_left, held_hours)
+    if result["suggested_price_cents"] is not None:
+        return result["suggested_price_cents"]
+    # The engine skips the median when the floor is out of reach of one 15% rise; the
+    # three simulated comparables (market x 0.96, 1.00, 1.04) have the market as median.
+    median = result.get("secondary_median_cents") or int(round(market_cents))
+    if recent_high < result["floor_price_cents"]:
+        return max(result["lower_change_bound_cents"], median - 100)
+    return ask
+
+
+persistent_policy.uses_history = True
 
 
 def naive_policy(ask, market_cents, hours_left, held_hours):
@@ -148,6 +174,7 @@ def hold_policy(ask, market_cents, hours_left, held_hours):
 
 def simulate(policy, markets, rng_u):
     """Return per-run (sold, price) arrays. Common random numbers across policies."""
+    history = getattr(policy, "uses_history", False)
     asks = np.full(RUNS, START_ASK)
     sold_price = np.zeros(RUNS)
     open_ = np.ones(RUNS, dtype=bool)
@@ -155,11 +182,21 @@ def simulate(policy, markets, rng_u):
     for h in range(HOURS, 0, -1):
         step = HOURS - h
         if step % REVIEW_EVERY == 0:
+            if history:
+                # Highest market level seen over the persistence window (the desk's
+                # own review history, so no look-ahead).
+                high = markets[:, max(0, step - PERSISTENCE_HOURS) : step + 1].max(axis=1)
             for i in np.flatnonzero(open_):
                 m = int(round(markets[i, step]))
-                key = (asks[i], m, h)
-                if key not in cache:
-                    cache[key] = policy(int(asks[i]), m, h, 14 * 24 + 24 * 10 + step)
+                if history:
+                    recent = int(round(high[i]))
+                    key = (asks[i], m, h, recent)
+                    if key not in cache:
+                        cache[key] = policy(int(asks[i]), m, h, 14 * 24 + 24 * 10 + step, recent)
+                else:
+                    key = (asks[i], m, h)
+                    if key not in cache:
+                        cache[key] = policy(int(asks[i]), m, h, 14 * 24 + 24 * 10 + step)
                 asks[i] = cache[key]
         hazard = C * math.exp(-h / TAU) * acceptance(asks, markets[:, step])
         sells = open_ & (rng_u[:, step] < 1 - np.exp(-hazard))
@@ -219,6 +256,7 @@ def main():
         "Hold at ask": hold_policy,
         "Fixed cost + margin floor (v1)": None,
         "Stepped floors (v2, shipped)": engine_policy,
+        "v2 + 48 h persistence (v3 candidate)": persistent_policy,
         "Match market, no floor": naive_policy,
     }
     results = {}
@@ -273,6 +311,7 @@ def main():
             "market_noise": MARKET_NOISE,
             "dip_scenario": DIP,
             "escalations": "treated as holding the current price",
+            "v3_persistence_hours": PERSISTENCE_HOURS,
         },
         "policies": results,
         "cutoff_sensitivity": {"grid": grid, "expected_cash_recovered": sensitivity},
@@ -285,12 +324,12 @@ def main():
     # Chart 1: expected cash recovered by policy and market.
     fig, ax = plt.subplots(figsize=(10.5, 4.6))
     labels = list(policies)
-    colors = ["#9aa7a1", "#c79a3b", "#194a3e", "#bd472d"]
-    width = 0.2
+    colors = ["#9aa7a1", "#c79a3b", "#194a3e", "#2f6f8f", "#bd472d"]
+    width = 0.16
     for j, label in enumerate(labels):
         values = [results[m][label]["expected_cash_recovered"] for m in scenarios]
         bars = ax.bar(
-            np.arange(len(scenarios)) + (j - 1.5) * width,
+            np.arange(len(scenarios)) + (j - (len(labels) - 1) / 2) * width,
             values,
             width,
             label=label,
@@ -307,7 +346,7 @@ def main():
     ax.set_ylabel("Expected cash recovered, C$ per 2-ticket lot")
     ax.set_title("Same lot, same buyers: what each repricing policy recovers (simulated)")
     ax.set_ylim(0, 95)
-    ax.legend(fontsize=8, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False)
+    ax.legend(fontsize=8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     fig.savefig(ROOT / "docs/policy-lab-policies.png", dpi=130)

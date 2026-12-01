@@ -1439,3 +1439,166 @@ footer {
   margin-top: 12px;
   color: var(--text);
 }
+
+/* Stress test grid. */
+.stress-card {
+  margin-top: 22px;
+}
+.stress-note {
+  margin: 4px 0 10px;
+  color: var(--text);
+}
+.stress-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.stress-grid th,
+.stress-grid td {
+  padding: 8px 6px;
+  border: 1px solid var(--rule);
+  text-align: center;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.stress-grid thead th {
+  font: 600 14px var(--display);
+  color: var(--muted);
+  background: var(--concrete);
+}
+.stress-grid tbody th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--navy);
+}
+.stress-grid tbody th span {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--muted);
+}
+.stress-grid thead th.now {
+  color: var(--navy);
+}
+.stress-grid td.now {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--navy);
+}
+.stress-grid td.lower,
+.swatch.lower {
+  background: #e7f1fb;
+}
+.stress-grid td.raise,
+.swatch.raise {
+  background: #e5f4e4;
+}
+.stress-grid td.loss,
+.swatch.loss {
+  background: #fbebeb;
+  color: #8f2a1c;
+}
+.stress-grid td.escalate,
+.swatch.escalate {
+  background: #f9eeda;
+  color: var(--week-ink);
+}
+.stress-grid td.none {
+  color: var(--muted);
+}
+.stress-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stress-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Buy or pass. */
+.buy-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 22px 24px;
+}
+.buy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
+.buy-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.buy-inputs {
+  display: grid;
+  gap: 10px;
+}
+.buy-inputs label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.buy-inputs input {
+  font: 500 16px var(--body);
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.text-button {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--advance);
+  font: 600 14px var(--body);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.buy-verdict {
+  font: 700 26px/1.15 var(--display);
+  margin: 0 0 12px;
+}
+.buy-verdict.pass {
+  color: var(--day);
+}
+.buy-verdict.buy {
+  color: var(--good);
+}
+.buy-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.buy-stats div {
+  border-top: 3px solid var(--rule);
+  padding-top: 6px;
+}
+.buy-stats span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.buy-stats b {
+  font: 600 22px var(--display);
+  color: var(--navy);
+}
+.buy-stats b.loss {
+  color: var(--day);
+}
+@media (max-width: 960px) {
+  .buy-body {
+    grid-template-columns: 1fr;
+  }
+}

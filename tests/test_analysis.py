@@ -42,6 +42,17 @@ class PolicyLabTests(unittest.TestCase):
         hazard = self.lab.C * self.lab.TAU * (1 - math.exp(-self.lab.HOURS / self.lab.TAU))
         self.assertAlmostEqual(1 - math.exp(-hazard), 0.75)
 
+    def test_v3_follows_a_persistent_market_but_not_a_dip(self):
+        lab = self.lab
+        # 10 days out, market C$40 against a C$49.42 margin floor: v2 escalates (holds).
+        held = 14 * 24
+        self.assertEqual(lab.engine_policy(4800, 4000, 240, held), 4800)
+        # Market only just fell (it was C$52 within 48 h): v3 still holds.
+        self.assertEqual(lab.persistent_policy(4800, 4000, 240, held, 5200), 4800)
+        # Market has been below the floor for 48 h: v3 follows it, within the 15% limit.
+        self.assertEqual(lab.persistent_policy(4800, 4000, 240, held, 4300), 4080)
+        self.assertEqual(lab.persistent_policy(4100, 4000, 240, held, 4300), 3900)
+
     def test_cutoff_patch_is_restored(self):
         from ticketdesk import engine
 
@@ -177,3 +188,18 @@ class SeatPriceTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "price_cents"):
                 seat_prices(path)
+
+
+class ObservedCheckoutTests(unittest.TestCase):
+    def test_flat_fees_come_from_a_real_checkout_row(self):
+        from ticketdesk.pipeline import observed_checkout
+
+        c = observed_checkout()
+        # Nov 30 checkout: C$83.70 for two = 2 x (C$32 x 1.05 + C$6 service) + C$4.50 order.
+        self.assertEqual(c["observed_at_local"], "2026-11-30 17:51")
+        self.assertEqual(c["flat_fee_cents_per_ticket"], 825)
+        self.assertEqual(round(3200 * 1.05) + c["flat_fee_cents_per_ticket"], 4185)
+        # Buy-side arithmetic shown in the workbench: cap C$49.20, 10% seller deductions.
+        cap = round(3900 * 1.05) + c["flat_fee_cents_per_ticket"]
+        self.assertEqual(cap, 4920)
+        self.assertAlmostEqual(4185 / (cap * 0.9), 0.9451, places=4)

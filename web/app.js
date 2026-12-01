@@ -450,6 +450,56 @@ function renderArena(prices) {
   }
 }
 
+/* Buy or pass: is an advance box-office seat worth buying to resell? */
+function boxOfficeAllIn(base) {
+  const c = data.observed_checkout;
+  return Math.round(base * (1 + c.gst_rate)) + c.flat_fee_cents_per_ticket;
+}
+function buyCap() {
+  const day = data.primary_prices.find((p) => p.phase === "game_day");
+  return boxOfficeAllIn(day.price_cents);
+}
+function renderBuy(resetResale = false) {
+  const e = data.events[selected],
+    c = data.observed_checkout;
+  if (!c) return;
+  if (resetResale || !$("#buy-resale").value) $("#buy-resale").value = (buyCap() / 100).toFixed(2);
+  const resale = Math.round(Number($("#buy-resale").value) * 100),
+    share = Math.min(Math.max(Number($("#buy-sell").value), 0), 100) / 100,
+    fee = Math.min(Math.max(Number($("#buy-fee").value), 0), 50) / 100;
+  const out = $("#buy-result");
+  if (e.published_base_cents == null || e.phase === "game_day") {
+    out.innerHTML = `<p class="buy-verdict pass">Nothing to buy below the cap</p><p>${e.published_base_cents == null ? "Box-office pricing has closed for this game." : "On game day the box office is already at its top price, so there is no spread to buy into."}</p>`;
+    $("#buy-basis").textContent = "";
+    return;
+  }
+  const cost = boxOfficeAllIn(e.published_base_cents),
+    net = resale * (1 - fee),
+    breakEven = net > 0 ? cost / net : Infinity,
+    expected = share * net - cost,
+    best = net - cost;
+  const verdict =
+    breakEven > 1
+      ? ["pass", "Pass: it loses money even if every ticket sells"]
+      : share >= breakEven
+        ? ["buy", "Buy: the expected sell-through clears break-even"]
+        : ["pass", `Pass: it needs ${(breakEven * 100).toFixed(1)}% of tickets to sell`];
+  const signed = (v) => `${v < 0 ? "−" : ""}${cad(Math.abs(Math.round(v)))}`;
+  out.innerHTML =
+    `<p class="buy-verdict ${verdict[0]}">${verdict[1]}</p>` +
+    `<div class="buy-stats">` +
+    `<div><span>Cost today, all-in</span><b>${cad(cost)}</b></div>` +
+    `<div><span>Kept per sale after deductions</span><b>${cad(Math.round(net))}</b></div>` +
+    `<div><span>Break-even sell-through</span><b>${breakEven > 1 ? "Never" : `${(breakEven * 100).toFixed(1)}%`}</b></div>` +
+    `<div><span>Profit if every ticket sells</span><b class="${best < 0 ? "loss" : ""}">${signed(best)}</b></div>` +
+    `<div><span>Expected profit at ${Math.round(share * 100)}% sold</span><b class="${expected < 0 ? "loss" : ""}">${signed(expected)}</b></div>` +
+    `</div>`;
+  const checkout = c.observed_at_local.slice(0, 10);
+  $("#buy-basis").textContent =
+    `Cost is the box-office price on the review date plus 5% GST and C$${(c.flat_fee_cents_per_ticket / 100).toFixed(2)} a ticket in flat fees (service fee and a share of the order fee), from a real checkout on ${date(checkout, { month: "short" })} ${date(checkout, { day: "numeric" })}. ` +
+    `The default resale price is the cap: while the box office has seats, a buyer can pay ${cad(buyCap())} there on game day, so resale listings above it rarely sell. Unsold tickets are worth nothing.`;
+}
+
 function renderCalendar() {
   const prices = Object.fromEntries(data.primary_prices.map((p) => [p.phase, p]));
   document.querySelectorAll("[data-phase]").forEach((node) => {
@@ -462,6 +512,7 @@ function renderCalendar() {
   document.querySelector(".calendar-footer span:nth-child(2) b").textContent =
     `${increase.toFixed(1)}%`;
   renderArena(prices);
+  renderBuy();
   $(".section-chips").innerHTML = prices.advance.sections
     .map((section) => `<span>${esc(section)}</span>`)
     .join("");
@@ -641,14 +692,77 @@ function priceRail(r, quotes) {
   return svg + "</svg>";
 }
 
+/* Stress test: the real policy re-run with the market and the clock moved. */
+const STRESS_LABEL = { REVIEW_FLOOR: "Escalate", COLLECT_COMPARABLES: "No comps", HOLD: "Hold" };
+function hoursText(h) {
+  if (h >= 48) return `${Math.round(h / 24)} days`;
+  return `${Math.round(h)} hours`;
+}
+function stressCell(x) {
+  if (x.suggested_price_cents == null)
+    return {
+      cls: x.action === "COLLECT_COMPARABLES" ? "none" : "escalate",
+      text: STRESS_LABEL[x.action] || words(x.action),
+    };
+  const cls = x.below_cost
+    ? "loss"
+    : x.action === "RAISE"
+      ? "raise"
+      : x.action === "HOLD"
+        ? "hold"
+        : "lower";
+  return { cls, text: cad(x.suggested_price_cents) };
+}
+function stressSentence(grid) {
+  const col = grid.shifts_pct.indexOf(-20);
+  if (col < 0 || grid.rows.length < 2) return "";
+  const first = grid.rows[0],
+    last = grid.rows[grid.rows.length - 1];
+  const say = (x) =>
+    x.suggested_price_cents == null
+      ? x.action === "COLLECT_COMPARABLES"
+        ? "has no comparables to act on"
+        : `holds and escalates rather than go below its ${cad(x.floor_price_cents)} floor`
+      : `${x.action === "RAISE" ? "raises" : x.action === "HOLD" ? "holds" : "cuts"} to ${cad(x.suggested_price_cents)}${x.below_cost ? ", below cost to recover cash" : ""}`;
+  return `If comparable prices fall 20%: with ${hoursText(first.hours_to_event)} to go the desk ${say(first.cells[col])}; with ${hoursText(last.hours_to_event)} to go it ${say(last.cells[col])}.`;
+}
+function renderStress(grid) {
+  const head =
+    "<tr><th>Time to game</th>" +
+    grid.shifts_pct
+      .map(
+        (s) =>
+          `<th class="${s === 0 ? "now" : ""}">${s === 0 ? "Market now" : `${s > 0 ? "+" : "−"}${Math.abs(s)}%`}</th>`,
+      )
+      .join("") +
+    "</tr>";
+  const body = grid.rows
+    .map(
+      (row) =>
+        `<tr><th scope="row">${hoursText(row.hours_to_event)}${row.hours == null ? " <span>as reviewed</span>" : ""}</th>` +
+        row.cells
+          .map((x) => {
+            const c = stressCell(x);
+            return `<td class="${c.cls} ${x.shift_pct === 0 ? "now" : ""}" title="Floor ${cad(x.floor_price_cents)} (${esc(words(x.floor_tier))})">${c.text}</td>`;
+          })
+          .join("") +
+        "</tr>",
+    )
+    .join("");
+  $("#stress").innerHTML =
+    `<table class="stress-grid"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  $("#stress-note").textContent = stressSentence(grid);
+}
+
 async function runReview() {
   clearError();
   invalidateReview();
   const version = reviewVersion;
   $("#saved-status").textContent = "";
   const c = inputs();
-  const r = await api("/api/review", c);
+  const [r, grid] = await Promise.all([api("/api/review", c), api("/api/stress", c)]);
   if (version !== reviewVersion) return;
+  renderStress(grid);
   currentResult = r;
   // In server-clock mode the server replaces the case time; save what was reviewed.
   reviewedInputs = { ...structuredClone(c), as_of: r.as_of };
@@ -794,6 +908,10 @@ function renderHistory() {
 }
 
 /* Review date. */
+["#buy-resale", "#buy-sell", "#buy-fee"].forEach((id) =>
+  $(id).addEventListener("input", () => renderBuy()),
+);
+$("#buy-reset").addEventListener("click", () => renderBuy(true));
 document.querySelectorAll("[data-map]").forEach((button) =>
   button.addEventListener("click", () => {
     mapMode = button.dataset.map;

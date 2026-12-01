@@ -23,7 +23,8 @@
       "from_hours": 216,
       "to_hours": 168
     },
-    "escalations": "treated as holding the current price"
+    "escalations": "treated as holding the current price",
+    "v3_persistence_hours": 48
   },
   "policies": {
     "strong": {
@@ -47,6 +48,13 @@
         "sell_through": 0.744,
         "average_sale_price": 51.93,
         "share_sold_below_cost": 0.016
+      },
+      "v2 + 48 h persistence (v3 candidate)": {
+        "expected_cash_recovered": 69.53,
+        "expected_profit": -14.47,
+        "sell_through": 0.745,
+        "average_sale_price": 51.88,
+        "share_sold_below_cost": 0.02
       },
       "Match market, no floor": {
         "expected_cash_recovered": 70.08,
@@ -78,6 +86,13 @@
         "average_sale_price": 47.31,
         "share_sold_below_cost": 0.144
       },
+      "v2 + 48 h persistence (v3 candidate)": {
+        "expected_cash_recovered": 58.36,
+        "expected_profit": -25.64,
+        "sell_through": 0.721,
+        "average_sale_price": 45.0,
+        "share_sold_below_cost": 0.415
+      },
       "Match market, no floor": {
         "expected_cash_recovered": 60.86,
         "expected_profit": -23.14,
@@ -108,6 +123,13 @@
         "average_sale_price": 36.97,
         "share_sold_below_cost": 0.328
       },
+      "v2 + 48 h persistence (v3 candidate)": {
+        "expected_cash_recovered": 48.75,
+        "expected_profit": -35.25,
+        "sell_through": 0.774,
+        "average_sale_price": 34.99,
+        "share_sold_below_cost": 0.774
+      },
       "Match market, no floor": {
         "expected_cash_recovered": 48.8,
         "expected_profit": -35.2,
@@ -137,6 +159,13 @@
         "sell_through": 0.729,
         "average_sale_price": 51.83,
         "share_sold_below_cost": 0.017
+      },
+      "v2 + 48 h persistence (v3 candidate)": {
+        "expected_cash_recovered": 67.65,
+        "expected_profit": -16.35,
+        "sell_through": 0.74,
+        "average_sale_price": 50.79,
+        "share_sold_below_cost": 0.078
       },
       "Match market, no floor": {
         "expected_cash_recovered": 68.24,

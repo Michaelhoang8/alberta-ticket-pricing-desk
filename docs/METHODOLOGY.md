@@ -68,6 +68,14 @@ expected cash recovered = assumed sale probability × quantity × price × (1 �
 
 The two values are rounded independently to the cent, so on an exact half cent they can differ by one cent from a subtraction of the rounded values (C$69.53 recovered at 75% for the C$51.50 example; −C$2.48 profit, not −C$2.47).
 
+## Stress test
+
+The review page's "If the market moves" grid calls `/api/stress`, which re-runs `review_lot` on the same lot with every comparable price moved by −40% to +20% (rounded half-up to the cent) and, in further rows, with the review time moved to 96, 48 and 6 hours before the game (quotes re-stamped 30 minutes before each review so they count as fresh). It shows how the policy responds, not a forecast: far from the game a large drop is escalated rather than chased below the margin floor; inside 72 hours the lot follows to break-even; inside 24 hours it follows below cost to recover cash, within the 35% decrease limit.
+
+## Buy or pass
+
+The calendar's buy-or-pass panel prices an advance Endzone Plus purchase for the selected game: cost is the box-office base × 1.05 GST plus the flat fees from a real checkout (C$8.25 a ticket: C$6 service fee and half the C$4.50 order fee). The default resale price is the cap, the box office's own game-day all-in price (C$49.20), since buyers can pay that at the box office while it has seats. Break-even sell-through = cost ÷ (resale × (1 − deductions)); unsold tickets are worth nothing.
+
 ## Decision controls
 
 - **Accept is blocked** for closed, conflicting and no-comparable reviews; hold or escalate remains available.
@@ -84,7 +92,7 @@ The two values are rounded independently to the cent, so on an exact half cent t
 | Comparables must match event, section and row exactly | Conservative: row text alone cannot prove equal seat quality, so looser matches would need a quality model | Section-level comparables with a fitted row/view adjustment |
 | Sale probability is an assumption, not an estimate | No sell-through or transaction data is public; published MLB resale research (Sweeting 2012) shows the direction, prices falling 40%+ toward the event, but not this market's rates | Time-to-sale models from logged listings and outcomes |
 | Whole-lot sale assumption | Keeps scenario arithmetic transparent | Split rules and partial-sale scenarios |
-| 72 h / 24 h tiers, ±15% / 35% bands, 6 h freshness, C$1 undercut | Explicit, reviewable policy choices. The [policy lab](../reports/policy-lab.md) simulation suggests that when the market sits below cost, salvage should start earlier (48 h recovered C$34.60 vs C$25.78 at 24 h) and that a cost-based floor protects little once a lot is held | A market-relative floor with the change cap, thresholds tuned by back-testing logged decisions against outcomes |
+| 72 h / 24 h tiers, ±15% / 35% bands, 6 h freshness, C$1 undercut | Explicit, reviewable policy choices. The [policy lab](../reports/policy-lab.md) simulation shows v2 holds too long when the market sits below cost. A v3 candidate, which follows a market that has stayed below the floor for 48 hours, recovers C$48.75 against v2's C$25.78 in a weak market while keeping below-cost sales at 2% in a strong one | Ship v3 once the engine keeps each lot's quote history; tune the 48-hour window and the tiers by back-testing logged decisions against outcomes |
 | Median of offers, not of sales | Listings are what is observable before a sale | Weight recent completed sales when authorized data exists |
 | Single-user local tool; hashes identify inputs but do not authenticate quotes | Portfolio scope | Authenticated users, role-based approval of below-cost exceptions, signed source records |
 | Calendar `days_to_event` counts Calgary calendar dates; engine `days_to_event` is exact elapsed time | The published price phases change by date, while the floor tiers depend on hours to start | Keep both, named for their basis, if exposed together |

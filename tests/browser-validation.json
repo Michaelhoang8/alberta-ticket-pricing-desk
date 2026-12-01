@@ -1,12 +1,14 @@
 {
-  "captured_at_utc": "2026-12-01T20:56:45.717540+00:00",
+  "captured_at_utc": "2026-12-01T21:18:17.357252+00:00",
   "browser": "Chromium 158.0.8127.88 via Playwright",
-  "checks_passed": 16,
+  "checks_passed": 18,
   "checks": [
     "Initial official base price CAD32",
     "Price-by-seat map shows recorded box-office tiers and the row-9 step",
+    "Buy-or-pass uses the observed checkout fees and the box-office cap",
     "Game-week Monday changes real primary base to CAD36",
     "Game-day precedence changes base to CAD39",
+    "Market-moves grid re-runs the policy: hold far out, follow near the game",
     "Changed inputs invalidate in-flight review and disable save",
     "Saved reviewed inputs and rationale",
     "Game-day salvage prices below cost at CAD35 and is labeled",
@@ -26,31 +28,31 @@
   "screenshots": [
     {
       "file": "price-calendar.png",
-      "sha256": "f934b4eee6798075c68828a0ac52f4d339c02867fc77fd5cc3711694db2eda74"
+      "sha256": "962fe2395f858b85216f51b84443d39333e45179aa7da980aa50b2299c164c4c"
     },
     {
       "file": "price-by-seat.png",
-      "sha256": "d142fdffb7da2142a607dc7c92828ce1a677f02e2c70f178efee9367d269492c"
+      "sha256": "693c4a1cb08deed902a3e6acea1cc6fd6e26652e40e08a236200eea8d62ccd02"
     },
     {
       "file": "game-day-pricing.png",
-      "sha256": "375a907315f6e05dc8a960cd6cd6a3c1d436164f932970b6d6c2861ff2d094c7"
+      "sha256": "bb90259095ace558e82d845cd955d4022ada517439b7113925bd51d8a1c0a0c5"
     },
     {
       "file": "inventory-review.png",
-      "sha256": "5dec6cd19c832adff2bf3b15aad8c9d59ae20682cbf193e1d3e7128872e7063c"
+      "sha256": "86a6443e69b699d3612b3e94aabdb20cf086328e184efd1f1fe86f3c5e4e1175"
     },
     {
       "file": "game-day-salvage.png",
-      "sha256": "eb4d72d5892f1929b418d255ed1b89c5bc0fa884f4743b957eb7c1091770c13d"
+      "sha256": "73a466ffb77b8e593a9d59502a99780c01fc9635b9d9ef664ef18990063d642d"
     },
     {
       "file": "cost-floor-conflict.png",
-      "sha256": "e71c878ab9302ce020793bf9168abd923f169064309c56fd1b3949b11831c36b"
+      "sha256": "9aac0f3a9d58aa81497d2c5afe7f34a4678d4302ca3f15e01bf00f4eadeab5e7"
     },
     {
       "file": "decision-log.png",
-      "sha256": "2e7b62530bd9324b5b0a9071c8990022b847afa91abe99fdd5a0c237f8f8e738"
+      "sha256": "c6396ebc15e9dba19c803c96397c2268754aff4a65ee7540f426cb3b34c8b232"
     },
     {
       "file": "attendance-history.png",
@@ -58,7 +60,7 @@
     },
     {
       "file": "mobile-calendar.png",
-      "sha256": "41d4baec524070a0ac612307ddc9acd52714cf73dbc17bd46c7e3e6883c4c9c2"
+      "sha256": "801a2fcf7488d0a93a609aaac61a6ea225ef5682d6dce28de7a3cc8118b13222"
     }
   ]
 }

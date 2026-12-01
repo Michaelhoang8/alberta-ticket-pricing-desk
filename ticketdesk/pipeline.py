@@ -61,6 +61,40 @@ def seat_prices(path=ROOT / "data/market-log/seat-prices.csv"):
     return rows
 
 
+GST_RATE = 0.05  # Alberta: GST only; the observed face value was exactly base x 1.05.
+
+
+def observed_checkout(path=ROOT / "data/market-log/observations.csv"):
+    """Flat box-office fees per ticket from the latest real checkout in the market log.
+
+    all-in = base x 1.05 + flat fees, where flat fees are the service fee plus a share of
+    the per-order fee for the quantity checked out.
+    """
+    path = Path(path)
+    if not path.exists():
+        return None
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = [
+            r
+            for r in csv.DictReader(handle)
+            if r["channel"] == "primary" and r["base_cents"].strip() and r["all_in_cents"].strip()
+            # Only rows where a checkout was actually opened, not carried-forward totals.
+            and "checkout for" in r["notes"].lower()
+        ]
+    if not rows:
+        return None
+    latest = max(rows, key=lambda r: r["observed_at_local"])
+    base, all_in = int(latest["base_cents"]), int(latest["all_in_cents"])
+    return {
+        "observed_at_local": latest["observed_at_local"],
+        "quantity": int(latest["quantity"]),
+        "base_cents": base,
+        "all_in_cents": all_in,
+        "gst_rate": GST_RATE,
+        "flat_fee_cents_per_ticket": all_in - round(base * (1 + GST_RATE)),
+    }
+
+
 def workbench(as_of=SNAPSHOT_DATE):
     events = records(read_json(ROOT / "data/processed/events.json"), "events")
     prices = records(read_json(ROOT / "data/processed/primary_prices.json"), "prices")
@@ -85,6 +119,7 @@ def workbench(as_of=SNAPSHOT_DATE):
         "primary_prices": prices,
         "historical_context": read_json(historical) if historical.exists() else None,
         "seat_prices": seat_prices(),
+        "observed_checkout": observed_checkout(),
         "source_url": "https://calgaryroughnecks.com/endzone-plus/",
         "schedule_url": "https://calgaryroughnecks.com/events/",
         "data_note": "Published base prices exclude fees and taxes. Availability and resale transactions are not observed.",

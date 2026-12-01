@@ -2,7 +2,7 @@
 
 import csv
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
@@ -192,6 +192,68 @@ def review_with_sensitivity(payload, clock="fixed"):
     return result
 
 
+# Stress test: the same lot with the comparable market moved and the clock moved toward
+# the game. Answers "what if competitors cut prices?" with the real policy, not a sketch.
+STRESS_SHIFTS_PCT = (-40, -30, -20, -10, 0, 10, 20)
+STRESS_HOURS = (None, 96, 48, 6)
+
+
+def _utc(value):
+    return datetime.fromisoformat(str(value).replace("Z", "+00:00")).astimezone(timezone.utc)
+
+
+def _iso(moment):
+    return moment.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def stress_grid(payload, clock="fixed"):
+    payload = with_clock(payload, clock)
+    lot, event, quotes = payload["lot"], payload["event"], payload["quotes"]
+    if not isinstance(quotes, list):
+        raise ValueError("quotes must be a list")
+    start = _utc(event["start_time"])
+    rows = []
+    reviewed_hours = (start - _utc(payload["as_of"])).total_seconds() / 3600
+    for hours in STRESS_HOURS:
+        if hours is not None and abs(hours - reviewed_hours) < 1:
+            continue  # Already the reviewed row.
+        as_of = payload["as_of"] if hours is None else _iso(start - timedelta(hours=hours))
+        fresh = _iso(_utc(as_of) - timedelta(minutes=30))
+        cells = []
+        for shift in STRESS_SHIFTS_PCT:
+            moved = []
+            for quote in quotes:
+                quote = dict(quote)
+                price = quote.get("price_cents")
+                if isinstance(price, int) and not isinstance(price, bool) and price > 0:
+                    quote["price_cents"] = max(1, (price * (100 + shift) + 50) // 100)
+                if hours is not None:
+                    # A future review would use quotes seen then, so keep them fresh.
+                    quote["observed_at"] = fresh
+                moved.append(quote)
+            r = review_lot(lot, moved, event, as_of)
+            cells.append(
+                {
+                    "shift_pct": shift,
+                    "status": r["status"],
+                    "action": r["action"],
+                    "suggested_price_cents": r["suggested_price_cents"],
+                    "floor_price_cents": r["floor_price_cents"],
+                    "floor_tier": r["floor_tier"],
+                    "below_cost": r["below_cost"],
+                    "secondary_median_cents": r.get("secondary_median_cents"),
+                }
+            )
+        hours_left = round((start - _utc(as_of)).total_seconds() / 3600, 1)
+        rows.append({"hours": hours, "as_of": as_of, "hours_to_event": hours_left, "cells": cells})
+    rows.sort(key=lambda row: -row["hours_to_event"])  # Furthest from the game first.
+    return {
+        "shifts_pct": list(STRESS_SHIFTS_PCT),
+        "current_price_cents": lot["asking_price_cents"],
+        "rows": rows,
+    }
+
+
 def record_decision(db_path, payload, clock="fixed"):
     """Validate the analyst decision, then append it with the exact reviewed inputs."""
     payload = with_clock(payload, clock)
@@ -347,6 +409,8 @@ def make_handler(db_path, clock="fixed"):
                     return self.respond({"quotes": parse_quotes(payload["csv"])})
                 if self.path == "/api/review":
                     return self.respond(review_with_sensitivity(payload, clock))
+                if self.path == "/api/stress":
+                    return self.respond(stress_grid(payload, clock))
                 if self.path == "/api/decisions":
                     return self.respond(record_decision(db_path, payload, clock))
                 return self.respond({"error": "Not found"}, 404)

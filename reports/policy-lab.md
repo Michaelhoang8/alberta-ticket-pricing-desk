@@ -37,6 +37,7 @@ A 2-ticket lot bought at C$42 a ticket, listed at C$48 two weeks out, reviewed e
 | Hold at ask | 72.27 | 50.59 | 6.78 | 71.32 |
 | Fixed cost + margin floor (v1) | 67.99 | 43.79 | 6.78 | 66.51 |
 | Stepped floors (v2, shipped) | 69.50 | 52.76 | 25.78 | 68.01 |
+| v2 + 48 h persistence (v3 candidate) | 69.53 | 58.36 | 48.75 | 67.65 |
 | Match market less C$1, no floor | 70.08 | 60.86 | 48.80 | 68.24 |
 
 **What this says**
@@ -49,7 +50,17 @@ A 2-ticket lot bought at C$42 a ticket, listed at C$48 two weeks out, reviewed e
 
 4. **Floors did not protect against a temporary dip** (28% for two days, 9 to 7 days out): no-floor and v2 recover the same. Dips that far out happen when few buyers are shopping.
 
-**Conclusion:** cost belongs in the *buying* decision. For inventory already held, the floor's real job is protection against bad quotes and panic moves, so it should be tied to the **market** (with the change cap), not to purchase cost. The next policy version would use a market-relative floor and start salvage earlier for lots priced above a market that is below cost. I would validate that against real sales history before shipping it.
+5. **The v3 candidate closes the gap without giving up the guardrail.** v3 keeps v2's floors but treats a market that has stayed below the floor for 48 hours as the real market, not a dip, and then follows it (median less C$1) inside the same 15%-per-review limit. In the weak market it recovers C$48.75 against v2's C$25.78, essentially what a no-floor policy gets (C$48.80). In the soft market it recovers C$58.36 against C$52.76. In the strong market it matches v2 and sells below cost 2.0% of the time, against 11.4% with no floor.
+
+| v3 candidate vs the alternatives | Strong | Soft | Weak | Strong with dip |
+|---|---|---|---|---|
+| Share of runs sold below cost: v2 | 1.6% | 14.4% | 32.8% | 1.7% |
+| Share of runs sold below cost: v3 | 2.0% | 41.5% | 77.4% | 7.8% |
+| Share of runs sold below cost: no floor | 11.4% | 58.8% | 77.5% | 17.1% |
+
+**Honest limit of the result:** under these assumptions no floor never recovers less cash on average, because the purchase cost is already spent. v3's case is not that it earns more than no floor; it is that it earns nearly as much while refusing to chase a short-lived drop, which cuts below-cost sales by more than half when the market is strong or only dipping. That trade-off depends on the invented demand and market model, so v3 stays a candidate in the simulator and is not in the shipped engine.
+
+**Conclusion:** cost belongs in the *buying* decision. For inventory already held, the floor's real job is protection against bad quotes and panic moves, so it should respond to the **market** (with the change cap), not to purchase cost. v3 is that rule in its simplest form: hold through a dip, follow a market that stays down. To ship it, the engine would need the lot's recent quote history, and I would check the 48-hour window against real sales data first.
 
 ## Assumptions (all invented, all adjustable at the top of the script)
 

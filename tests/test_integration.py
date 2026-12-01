@@ -95,6 +95,28 @@ class ServiceTests(unittest.TestCase):
         except HTTPError as exc:
             return exc.code, exc.read()
 
+    def test_stress_grid_holds_far_out_and_follows_the_market_near_the_game(self):
+        status, body = self.request("/api/stress", self.case)
+        grid = json.loads(body)
+        self.assertEqual(status, 200)
+        self.assertEqual(grid["shifts_pct"], [-40, -30, -20, -10, 0, 10, 20])
+        col = grid["shifts_pct"].index(-20)
+        reviewed, last = grid["rows"][0], grid["rows"][-1]
+        self.assertGreater(reviewed["hours_to_event"], 72)
+        # Far out, a 20% market drop is escalated rather than chased below margin.
+        self.assertEqual(reviewed["cells"][col]["action"], "REVIEW_FLOOR")
+        # Six hours out, the same drop is met, and a 30% drop is met below cost.
+        self.assertEqual(last["hours_to_event"], 6)
+        self.assertEqual(last["cells"][col]["action"], "LOWER")
+        self.assertEqual(last["cells"][col]["suggested_price_cents"], 4100)
+        self.assertTrue(last["cells"][grid["shifts_pct"].index(-30)]["below_cost"])
+        # The unmoved column matches the ordinary review.
+        self.assertEqual(
+            reviewed["cells"][grid["shifts_pct"].index(0)]["suggested_price_cents"], 5150
+        )
+        # The input case is not mutated by the what-if.
+        self.assertEqual(self.case["quotes"][0]["price_cents"], 5100)
+
     def test_review_and_durable_audit(self):
         status, body = self.request("/api/review", self.case)
         review = json.loads(body)

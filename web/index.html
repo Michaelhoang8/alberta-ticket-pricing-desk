@@ -119,6 +119,31 @@
               </figcaption>
             </figure>
           </div>
+          <div class="buy-card">
+            <div class="buy-head">
+              <h3>Buy or pass: advance Endzone Plus seats</h3>
+              <span class="muted">For the buying team, per ticket, for the selected game</span>
+            </div>
+            <div class="buy-body">
+              <div class="buy-inputs">
+                <label
+                  >Resale price buyers pay, all-in (C$)
+                  <input id="buy-resale" type="number" min="0" step="0.01" inputmode="decimal"
+                /></label>
+                <label
+                  >Share of tickets that sell (%)
+                  <input id="buy-sell" type="number" min="0" max="100" step="5" value="75"
+                /></label>
+                <label
+                  >Seller deductions (%)
+                  <input id="buy-fee" type="number" min="0" max="50" step="0.5" value="10"
+                /></label>
+                <button id="buy-reset" class="text-button" type="button">Reset to the cap</button>
+              </div>
+              <div id="buy-result" class="buy-result" aria-live="polite"></div>
+            </div>
+            <p id="buy-basis" class="footnote"></p>
+          </div>
           <div class="calendar-footer">
             <span><b id="upcoming-count">9</b> home games in the snapshot</span>
             <span><b>21.9%</b> from advance to game-day price</span>
@@ -202,6 +227,21 @@
             </form>
 
             <div id="review-result" class="review-result" aria-live="polite"></div>
+
+            <div class="stress-card">
+              <div class="quote-heading">
+                <h3>If the market moves</h3>
+                <span class="muted">Same lot, comparable prices moved, the same policy re-run</span>
+              </div>
+              <p id="stress-note" class="stress-note"></p>
+              <div id="stress" class="table-scroll"></div>
+              <div class="stress-key">
+                <span><i class="swatch lower"></i>Cut to match</span>
+                <span><i class="swatch raise"></i>Raise</span>
+                <span><i class="swatch loss"></i>Below cost, recovering cash</span>
+                <span><i class="swatch escalate"></i>Escalate, floor reached</span>
+              </div>
+            </div>
 
             <div class="quote-heading">
               <h3>Comparison quotes</h3>

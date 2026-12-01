@@ -100,6 +100,12 @@ def main():
                 )
                 captures.append("price-by-seat.png")
                 page.locator('[data-map="offer"]').click()
+                expect(page.locator(".buy-verdict")).to_contain_text("94.5%")
+                page.locator("#buy-resale").fill("57")
+                expect(page.locator(".buy-verdict")).to_contain_text("81.6%")
+                page.locator("#buy-reset").click()
+                expect(page.locator("#buy-resale")).to_have_value("49.20")
+                checks.append("Buy-or-pass uses the observed checkout fees and the box-office cap")
                 page.wait_for_timeout(1600)
                 page.locator("#as-of").fill("2026-12-14")
                 page.locator("#as-of").dispatch_event("change")
@@ -116,6 +122,13 @@ def main():
                 page.locator("#as-of").dispatch_event("change")
                 page.locator('[data-tab="inventory"]').click()
                 expect(page.locator(".result-price")).to_contain_text("51.50")
+                expect(page.locator("#stress-note")).to_contain_text("holds and escalates")
+                expect(page.locator(".stress-grid tbody tr").last.locator("td.loss")).to_have_count(
+                    2
+                )
+                checks.append(
+                    "Market-moves grid re-runs the policy: hold far out, follow near the game"
+                )
                 capture("inventory-review.png")
                 page.wait_for_timeout(1500)
                 page.locator("#sensitivity").locator("..").locator("summary").click()

@@ -1,5 +1,5 @@
 {
-  "captured_at_utc": "2026-12-01T01:32:35.981378+00:00",
+  "captured_at_utc": "2026-12-01T01:41:44.855963+00:00",
   "browser": "Chromium 158.0.8127.88 via Playwright",
   "checks_passed": 15,
   "checks": [
@@ -25,27 +25,27 @@
   "screenshots": [
     {
       "file": "price-calendar.png",
-      "sha256": "5e0cdf9561938758c438687fb2bfe07b3beda85433870c6e0022e5e28ba45d93"
+      "sha256": "a7ed37df1ce0cb2c1f2c6aa0eb9a1c96410bf7f96d0ff3617c1122426a7c1250"
     },
     {
       "file": "game-day-pricing.png",
-      "sha256": "88f4641e3d822f76a0e5313f81a924ac92009543ba276065d01464a8de880ee2"
+      "sha256": "4f8f0646db6e59d75a1b63dc6f5b145b75ef187a9ed7229e6eec5468d03a6001"
     },
     {
       "file": "inventory-review.png",
-      "sha256": "df3199c821d6d2e1af69eb04a24dd37d0c8ad12ff88b7f81f4e97007af0a4d57"
+      "sha256": "5dec6cd19c832adff2bf3b15aad8c9d59ae20682cbf193e1d3e7128872e7063c"
     },
     {
       "file": "game-day-salvage.png",
-      "sha256": "af92c79cd0de0af861ddb7775aaff4efa3c04c65e4061d07027ba599d6dd0c61"
+      "sha256": "eb4d72d5892f1929b418d255ed1b89c5bc0fa884f4743b957eb7c1091770c13d"
     },
     {
       "file": "cost-floor-conflict.png",
-      "sha256": "f6aa4cc8f448bf25d37a5bce79f62123b6f618f5e2e4262b734db7d795b410c3"
+      "sha256": "e71c878ab9302ce020793bf9168abd923f169064309c56fd1b3949b11831c36b"
     },
     {
       "file": "decision-log.png",
-      "sha256": "04cc997f760cb780ba6f62d2f5c4be91308b55fad828bfe4c5fa2b8333fadb1c"
+      "sha256": "5f1b92526840f1baf9b4a0d3ed7d09e7a70cef347b7bd01d7542a692f5bfae32"
     },
     {
       "file": "attendance-history.png",
@@ -53,7 +53,7 @@
     },
     {
       "file": "mobile-calendar.png",
-      "sha256": "ce05025f23aebfdf7f299f374385e6d6de29683e150edd67e56e3360b2196de2"
+      "sha256": "b75d3b5d6dba0cd2af62bb07904ea31097426744ebb7819868420b046005d56f"
     }
   ]
 }

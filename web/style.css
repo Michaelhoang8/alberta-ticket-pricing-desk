@@ -503,8 +503,8 @@ main {
 
 .calendar-lower {
   display: grid;
-  grid-template-columns: 1fr minmax(260px, 360px);
-  gap: 24px;
+  grid-template-columns: 1fr;
+  gap: 16px;
   margin-top: 20px;
 }
 .section-detail {
@@ -515,7 +515,7 @@ main {
 }
 .section-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 420px);
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
   gap: 24px;
   align-items: center;
 }
@@ -531,6 +531,21 @@ main {
   display: block;
   width: 100%;
   height: auto;
+}
+.arena-svg .press {
+  fill: #e4e9ee;
+  stroke: #c4cdd6;
+}
+.arena-svg .press-label {
+  fill: var(--muted);
+  font: 600 12px var(--display);
+}
+.arena-svg .section.lower {
+  fill: #edf1f4;
+}
+.arena-svg .lower-label {
+  fill: var(--muted);
+  font: 600 12px var(--display);
 }
 .arena-svg .bowl-100 {
   fill: #e7ebef;
@@ -617,7 +632,7 @@ main {
   stroke-linecap: round;
 }
 .lot-map {
-  width: 210px;
+  width: 300px;
   flex: none;
 }
 .section-detail h3 + p {
@@ -644,6 +659,7 @@ main {
 }
 .calendar-footer {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   align-content: start;
 }
@@ -1279,6 +1295,9 @@ footer {
   }
 }
 @media (max-width: 560px) {
+  .calendar-footer {
+    grid-template-columns: 1fr;
+  }
   .lot-map {
     width: 100%;
     max-width: 320px;

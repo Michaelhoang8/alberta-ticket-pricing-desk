@@ -138,28 +138,36 @@ window.addEventListener("resize", () => {
   }, 150);
 });
 
-/* Schematic Saddledome bowl. The 28 terrace sections run in order around the bowl
-   (venue seating map: 208-216 east side, 221-228 and 201-203 west side, so 204-207
-   and 217-220 sit at the two ends). The 100 level has no published sides, so it is
-   drawn as an unlabelled inner ring. Not to scale. */
+/* Saddledome seating chart, drawn in the app's own style (not to scale).
+   200 level: venue seating map (208-216 east, 221-228 and 201-203 west, so 204-207
+   and 217-220 at the ends). Press levels: venue (PL1-9 west, PL10-19 east upper).
+   100-level order: third-party seating chart (RateYourSeats). Each list runs
+   clockwise from the top-left corner: east side, south end, west side, north end. */
 const ARENA_ORDER = [
-  // Clockwise from the top-left corner: east side, right end, west side, left end.
   [216, 215, 214, 213, 212, 211, 210, 209, 208],
   [207, 206, 205, 204],
   [203, 202, 201, 228, 227, 226, 225, 224, 223, 222, 221],
   [220, 219, 218, 217],
 ];
+const LOWER_ORDER = [
+  [112, 111, 110, 109, 108, 107],
+  [106, 105, 104, 103, 102],
+  [101, 122, 121, 120, 119],
+  [118, 117, 116, 115, 114, 113],
+];
+const PRESS_EAST = [10, 11, 12, 13, 14, 15, 16, 17, 18];
+const PRESS_WEST = [9, 8, 7, 6, 5, 4, 3, 2, 1];
+// Terrace sections have about 24 rows (third-party seating guides; corners run to 26).
+const ARENA_ROWS = 24;
 function stadiumPoint(cx, cy, a, r, side, f) {
-  // Point and outward normal on a stadium track: straight sides of half-length a,
-  // semicircular ends of radius r. side: 0 top, 1 right end, 2 bottom, 3 left end; f in [0, 1].
+  // Point on a stadium track: straight sides of half-length a, semicircular ends of
+  // radius r. side: 0 top (east), 1 right end (south), 2 bottom (west), 3 left end (north).
   if (side === 0) return [cx - a + 2 * a * f, cy - r];
   if (side === 2) return [cx + a - 2 * a * f, cy + r];
   const t = side === 1 ? -Math.PI / 2 + Math.PI * f : Math.PI / 2 + Math.PI * f;
   const ox = side === 1 ? cx + a : cx - a;
   return [ox + r * Math.cos(t), cy + r * Math.sin(t)];
 }
-// Terrace sections have about 24 rows (third-party seating guide; corners run to 26).
-const ARENA_ROWS = 24;
 function arenaMap({
   highlight = new Set(),
   phase = "advance",
@@ -168,30 +176,19 @@ function arenaMap({
   markRow = null,
   compact = false,
 }) {
-  const W = 540,
-    H = 236,
-    cx = 270,
-    cy = 118,
+  const W = 700,
+    H = 400,
+    cx = 350,
+    cy = 200,
     a = 150,
-    rIn = 58,
-    rOut = 108;
-  // Row 1 is nearest the floor; each row is a thin ring further out.
+    lowIn = 50,
+    lowOut = 86,
+    rIn = 96,
+    rOut = 152,
+    pressIn = 160,
+    pressOut = 186;
   const rowR = (row) => rIn + ((rOut - rIn) * (row - 1)) / ARENA_ROWS;
   const rSplit = rowR(minRow);
-  const label = [];
-  let svg = `<svg viewBox="0 0 ${W} ${H}" class="arena-svg${compact ? " compact" : ""}" role="img" aria-label="Schematic Saddledome 200 level, rows ${minRow} and above outside the dashed line`;
-  svg += highlight.size ? `; Endzone Plus sections ${[...highlight].join(", ")}` : "";
-  svg += mark
-    ? `; this lot is in section ${esc(mark)}${markRow ? `, row ${esc(markRow)}` : ""}`
-    : "";
-  svg += `">`;
-  // Inner 100-level band and the playing floor.
-  svg += `<rect class="bowl-100" x="${cx - a - 52}" y="${cy - 52}" width="${2 * a + 104}" height="104" rx="52"/>`;
-  svg += `<rect class="floor" x="${cx - a - 14}" y="${cy - 30}" width="${2 * a + 28}" height="60" rx="26"/>`;
-  svg += `<line class="floor-line" x1="${cx}" x2="${cx}" y1="${cy - 30}" y2="${cy + 30}"/>`;
-  svg += `<circle class="floor-line" cx="${cx}" cy="${cy}" r="11"/>`;
-  if (!compact)
-    svg += `<text class="bowl-label" x="${cx}" y="${cy + 44}" text-anchor="middle">100 level</text>`;
   const fmt = (pt) => pt.map((v) => v.toFixed(1)).join(",");
   const arc = (side, f0, f1, r, steps) => {
     const pts = [];
@@ -201,6 +198,56 @@ function arenaMap({
   };
   const band = (side, f0, f1, r0, r1, steps) =>
     [...arc(side, f0, f1, r1, steps), ...arc(side, f0, f1, r0, steps).reverse()].map(fmt).join(" ");
+  const label = [];
+  const text = (x, y, value, cls) =>
+    label.push(
+      `<text class="${cls}" x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle">${value}</text>`,
+    );
+  let svg = `<svg viewBox="0 0 ${W} ${H}" class="arena-svg${compact ? " compact" : ""}" role="img" aria-label="Scotiabank Saddledome seating chart, rows ${minRow} and above outside the dashed line`;
+  svg += highlight.size ? `; Endzone Plus sections ${[...highlight].join(", ")}` : "";
+  svg += mark
+    ? `; this lot is in section ${esc(mark)}${markRow ? `, row ${esc(markRow)}` : ""}`
+    : "";
+  svg += `">`;
+
+  // Press levels: boxes above the east (top) and west (bottom) sides.
+  [
+    [PRESS_EAST, 0],
+    [PRESS_WEST, 2],
+  ].forEach(([boxes, side]) => {
+    boxes.forEach((n, i) => {
+      const f0 = i / boxes.length,
+        f1 = (i + 1) / boxes.length;
+      svg += `<polygon class="press" points="${band(side, f0 + 0.004, f1 - 0.004, pressIn, pressOut, 1)}"><title>Press level ${n}</title></polygon>`;
+      if (!compact) {
+        const [tx, ty] = stadiumPoint(cx, cy, a, (pressIn + pressOut) / 2, side, (f0 + f1) / 2);
+        text(tx, ty, `PL${n}`, "press-label");
+      }
+    });
+  });
+
+  // Playing floor.
+  svg += `<rect class="floor" x="${cx - a - 22}" y="${cy - 34}" width="${2 * a + 44}" height="68" rx="28"/>`;
+  svg += `<line class="floor-line" x1="${cx}" x2="${cx}" y1="${cy - 34}" y2="${cy + 34}"/>`;
+  svg += `<circle class="floor-line" cx="${cx}" cy="${cy}" r="12"/>`;
+  for (const dx of [-1, 1])
+    svg += `<rect class="floor-line" x="${cx + dx * (a - 6) - 9}" y="${cy - 9}" width="18" height="18" rx="9"/>`;
+
+  // 100 level (no row detail published).
+  LOWER_ORDER.forEach((group, side) => {
+    group.forEach((section, i) => {
+      const f0 = i / group.length,
+        f1 = (i + 1) / group.length,
+        steps = side % 2 ? 5 : 1;
+      svg += `<polygon class="section lower" points="${band(side, f0, f1, lowIn, lowOut, steps)}"><title>Section ${section}</title></polygon>`;
+      if (!compact) {
+        const [tx, ty] = stadiumPoint(cx, cy, a, (lowIn + lowOut) / 2, side, (f0 + f1) / 2);
+        text(tx, ty, section, "lower-label");
+      }
+    });
+  });
+
+  // 200 level, split at the first Endzone Plus row.
   let rowLines = "",
     split = "",
     rowMark = "";
@@ -212,15 +259,12 @@ function arenaMap({
       const marked = String(section) === String(mark);
       const plus = highlight.has(section);
       const back = marked ? "marked" : plus ? `hl ${phase}` : "";
-      const front = marked ? "marked-front" : "";
-      svg += `<polygon class="section front ${front}" points="${band(side, f0, f1, rIn, rSplit, steps)}"><title>Section ${section}, rows 1–${minRow - 1}</title></polygon>`;
+      svg += `<polygon class="section front ${marked ? "marked-front" : ""}" points="${band(side, f0, f1, rIn, rSplit, steps)}"><title>Section ${section}, rows 1–${minRow - 1}</title></polygon>`;
       svg += `<polygon class="section back ${back}" points="${band(side, f0, f1, rSplit, rOut, steps)}"><title>Section ${section}, rows ${minRow}–${ARENA_ROWS}${plus ? " (Endzone Plus)" : ""}</title></polygon>`;
-      if (!compact) {
-        for (let row = 2; row <= ARENA_ROWS; row++) {
-          if (row === minRow) continue;
-          rowLines += `M${arc(side, f0, f1, rowR(row), steps).map(fmt).join("L")}`;
-        }
-      }
+      if (!compact)
+        for (let row = 2; row <= ARENA_ROWS; row++)
+          if (row !== minRow)
+            rowLines += `M${arc(side, f0, f1, rowR(row), steps).map(fmt).join("L")}`;
       split += `M${arc(side, f0, f1, rSplit, steps).map(fmt).join("L")}`;
       if (marked && markRow) {
         const r = rowR(Math.min(Math.max(Number(markRow), 1), ARENA_ROWS) + 0.5);
@@ -228,18 +272,20 @@ function arenaMap({
       }
       if (!compact) {
         const [tx, ty] = stadiumPoint(cx, cy, a, (rSplit + rOut) / 2, side, (f0 + f1) / 2);
-        label.push(
-          `<text class="section-label ${back}" x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle">${section}</text>`,
-        );
+        text(tx, ty, section, `section-label ${back}`);
       }
     });
   });
   if (rowLines) svg += `<path class="row-lines" d="${rowLines}"/>`;
-  if (compact && mark)
-    label.push(
-      `<text class="floor-label" x="${cx}" y="${cy + 10}" text-anchor="middle">Section ${esc(mark)}${markRow ? `, row ${esc(markRow)}` : ""}</text>`,
-    );
   svg += `<path class="row-split" d="${split}"/>` + rowMark;
+  if (compact && mark)
+    text(
+      cx,
+      cy + 6,
+      `Section ${esc(mark)}${markRow ? `, row ${esc(markRow)}` : ""}`,
+      "floor-label",
+    );
+  else if (!compact) text(cx, cy + 25, "Floor", "bowl-label");
   return svg + label.join("") + "</svg>";
 }
 

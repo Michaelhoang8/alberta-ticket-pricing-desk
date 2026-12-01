@@ -138,6 +138,75 @@ window.addEventListener("resize", () => {
   }, 150);
 });
 
+/* Schematic Saddledome bowl. The 28 terrace sections run in order around the bowl
+   (venue seating map: 208-216 east side, 221-228 and 201-203 west side, so 204-207
+   and 217-220 sit at the two ends). The 100 level has no published sides, so it is
+   drawn as an unlabelled inner ring. Not to scale. */
+const ARENA_ORDER = [
+  // Clockwise from the top-left corner: east side, right end, west side, left end.
+  [216, 215, 214, 213, 212, 211, 210, 209, 208],
+  [207, 206, 205, 204],
+  [203, 202, 201, 228, 227, 226, 225, 224, 223, 222, 221],
+  [220, 219, 218, 217],
+];
+function stadiumPoint(cx, cy, a, r, side, f) {
+  // Point and outward normal on a stadium track: straight sides of half-length a,
+  // semicircular ends of radius r. side: 0 top, 1 right end, 2 bottom, 3 left end; f in [0, 1].
+  if (side === 0) return [cx - a + 2 * a * f, cy - r];
+  if (side === 2) return [cx + a - 2 * a * f, cy + r];
+  const t = side === 1 ? -Math.PI / 2 + Math.PI * f : Math.PI / 2 + Math.PI * f;
+  const ox = side === 1 ? cx + a : cx - a;
+  return [ox + r * Math.cos(t), cy + r * Math.sin(t)];
+}
+function arenaMap({ highlight = new Set(), phase = "advance", mark = null, compact = false }) {
+  const W = 540,
+    H = 236,
+    cx = 270,
+    cy = 118,
+    a = 150,
+    rIn = 58,
+    rOut = 108;
+  const label = [];
+  let svg = `<svg viewBox="0 0 ${W} ${H}" class="arena-svg${compact ? " compact" : ""}" role="img" aria-label="Schematic Saddledome 200 level`;
+  svg += highlight.size ? `; Endzone Plus sections ${[...highlight].join(", ")}` : "";
+  svg += mark ? `; this lot is in section ${esc(mark)}` : "";
+  svg += `">`;
+  // Inner 100-level band and the playing floor.
+  svg += `<rect class="bowl-100" x="${cx - a - 52}" y="${cy - 52}" width="${2 * a + 104}" height="104" rx="52"/>`;
+  svg += `<rect class="floor" x="${cx - a - 14}" y="${cy - 30}" width="${2 * a + 28}" height="60" rx="26"/>`;
+  svg += `<line class="floor-line" x1="${cx}" x2="${cx}" y1="${cy - 30}" y2="${cy + 30}"/>`;
+  svg += `<circle class="floor-line" cx="${cx}" cy="${cy}" r="11"/>`;
+  if (!compact)
+    svg += `<text class="bowl-label" x="${cx}" y="${cy + 44}" text-anchor="middle">100 level</text>`;
+  ARENA_ORDER.forEach((group, side) => {
+    group.forEach((section, i) => {
+      const f0 = i / group.length,
+        f1 = (i + 1) / group.length,
+        steps = side % 2 ? 6 : 1;
+      const outer = [],
+        inner = [];
+      for (let k = 0; k <= steps; k++) {
+        const f = f0 + ((f1 - f0) * k) / steps;
+        outer.push(stadiumPoint(cx, cy, a, rOut, side, f));
+        inner.push(stadiumPoint(cx, cy, a, rIn, side, f));
+      }
+      const pts = [...outer, ...inner.reverse()]
+        .map((p) => p.map((v) => v.toFixed(1)).join(","))
+        .join(" ");
+      const cls =
+        String(section) === String(mark) ? "marked" : highlight.has(section) ? `hl ${phase}` : "";
+      svg += `<polygon class="section ${cls}" points="${pts}"><title>Section ${section}</title></polygon>`;
+      if (!compact || cls === "marked") {
+        const [tx, ty] = stadiumPoint(cx, cy, a, (rIn + rOut) / 2, side, (f0 + f1) / 2);
+        label.push(
+          `<text class="section-label ${cls}" x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle">${section}</text>`,
+        );
+      }
+    });
+  });
+  return svg + label.join("") + "</svg>";
+}
+
 /* Price calendar. */
 function countdownText(days) {
   if (days < 0) return "Game played";
@@ -217,6 +286,10 @@ function renderCalendar() {
   const increase = (prices.game_day.price_cents / prices.advance.price_cents - 1) * 100;
   document.querySelector(".calendar-footer span:nth-child(2) b").textContent =
     `${increase.toFixed(1)}%`;
+  $("#arena-map").innerHTML = arenaMap({
+    highlight: new Set(prices.advance.sections),
+    phase: data.events[selected].phase,
+  });
   $(".section-chips").innerHTML = prices.advance.sections
     .map((section) => `<span>${esc(section)}</span>`)
     .join("");
@@ -304,6 +377,11 @@ function showCase() {
   $("#lot-event").textContent = event ? `vs ${event.away_team}` : l.event_id;
   $("#lot-seat").textContent =
     `Section ${l.section}, row ${l.row}, ${l.quantity} tickets${event ? `, ${date(event.local_date, { month: "short", day: "numeric", year: "numeric" })}` : ""}`;
+  $("#lot-map").innerHTML = arenaMap({
+    highlight: new Set(data.primary_prices.find((p) => p.phase === "advance").sections),
+    mark: l.section,
+    compact: true,
+  });
   $("#unit-cost").value = (l.unit_cost_cents / 100).toFixed(2);
   $("#asking-price").value = (l.asking_price_cents / 100).toFixed(2);
   $("#seller-fee").value = l.seller_fee_bps / 100;

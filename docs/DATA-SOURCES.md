@@ -43,6 +43,10 @@ These nine games are useful for inspecting attendance variation and prior home r
 
 Sweeting, "Dynamic Pricing Behavior in Perishable Goods Markets: Evidence from Secondary Markets for Major League Baseball Tickets," *Journal of Political Economy* 120(6), 2012, is cited for the finding that resale sellers cut prices 40% or more as an event approaches.
 
+## Section map
+
+The workbench's map of the 200 level is schematic and not to scale. Section order follows the venue's [seating map page](https://www.scotiabanksaddledome.com/?p=2102): sections 208–216 are on the east side and 221–228 with 201–203 on the west side, which places 204–207 and 217–220 at the two ends; numbering runs in order around the bowl. The venue doesn't publish sides for the 100 level, so it is drawn as an unlabelled inner ring. No third-party seat-map artwork is used.
+
 ## Market log (real observations)
 
 `data/market-log/observations.csv` holds prices read from public event pages for the 19 December game on 30 November 2026, one page view per site and no automated collection ([routine](../data/market-log/README.md)). Ticketmaster: a box-office checkout for two Endzone Plus seats was opened to read the price breakdown and closed without reserving (face value C$33.60 = C$32 + 5% GST, C$6.00 service fee per ticket, C$4.50 order fee). Ticketmaster offered no resale ticket type for the game. SeatGeek (US site) and StubHub priced the game in US dollars per the pages' own `priceCurrency` field; values were converted at about 1.38 CAD/USD, and because the rates found ranged from 1.35 to 1.41 and were undated, each row records the range. SeatGeek's Canadian site returned a bot check and was not used.

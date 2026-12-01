@@ -77,15 +77,26 @@
 
         <div class="calendar-lower">
           <div class="section-detail">
-            <h3>Eligible Endzone Plus seats</h3>
-            <p>Rows 9 and above</p>
-            <div class="section-chips" aria-label="Eligible sections"></div>
-            <p class="footnote">
-              Sections from the published Endzone Plus offer. Seat availability isn't published.
-            </p>
-            <a id="ticket-link" class="text-link" href="#" target="_blank" rel="noreferrer"
-              >Official event page</a
-            >
+            <div class="section-text">
+              <h3>Eligible Endzone Plus seats</h3>
+              <p>Rows 9 and above</p>
+              <div class="section-chips" aria-label="Eligible sections"></div>
+              <p class="footnote">
+                Sections from the published Endzone Plus offer, coloured by today's box-office
+                phase. Ticketmaster also labels section 204 as Endzone Plus. Seat availability isn't
+                published.
+              </p>
+              <a id="ticket-link" class="text-link" href="#" target="_blank" rel="noreferrer"
+                >Official event page</a
+              >
+            </div>
+            <figure class="arena">
+              <div id="arena-map"></div>
+              <figcaption>
+                Schematic of the 200 level, not to scale. Section order follows the venue's seating
+                map: 208–216 on the east side, 221–228 and 201–203 on the west side.
+              </figcaption>
+            </figure>
           </div>
           <div class="calendar-footer">
             <span><b id="upcoming-count">9</b> home games in the snapshot</span>
@@ -121,8 +132,9 @@
                 <p id="lot-id" class="lot-id"></p>
                 <h2 id="lot-event"></h2>
                 <span id="lot-seat" class="muted"></span>
+                <span class="practice-tag">Paper position</span>
               </div>
-              <span class="practice-tag">Paper position</span>
+              <div id="lot-map" class="lot-map"></div>
             </div>
 
             <form id="review-form">

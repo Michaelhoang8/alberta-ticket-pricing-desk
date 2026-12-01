@@ -19,7 +19,7 @@ A sports ticket-pricing study built around Calgary Roughnecks schedules, publish
 | Analyst task | Implementation |
 |---|---|
 | Monitor multiple events | Home-game calendar with review date, current published primary price and the next price-change deadline |
-| Evaluate seating inventory | Four labeled paper positions with section, row, quantity, acquisition cost and buyer all-in asking price |
+| Evaluate seating inventory | Schematic section map of the Saddledome 200 level (Endzone Plus sections and each lot's section marked); four labeled paper positions with section, row, quantity, acquisition cost and buyer all-in asking price |
 | Compare market quotes | CSV import; checks event, section, row, quantity, CAD currency, fee completeness, observation time and explicit comparability |
 | Make a pricing decision | Median qualified secondary quote less C$1, constrained by seller deductions, a ±15% adjustment limit and a floor that steps down as the event nears: cost + margin, then break-even inside 72 hours, then salvage inside 24 hours |
 | Flag difficult inventory | Age and event-proximity warnings; no-comparable and below-floor cases require review; below-cost game-day suggestions are labeled loss mitigation |

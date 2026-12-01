@@ -513,6 +513,80 @@ main {
   border-radius: 8px;
   padding: 20px 24px;
 }
+.section-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 420px);
+  gap: 24px;
+  align-items: center;
+}
+.arena {
+  margin: 0;
+}
+.arena figcaption {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+.arena-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.arena-svg .bowl-100 {
+  fill: #e7ebef;
+}
+.arena-svg .floor {
+  fill: #d9e4dc;
+  stroke: #b9c9bd;
+}
+.arena-svg .floor-line {
+  fill: none;
+  stroke: #b9c9bd;
+  stroke-width: 1.5;
+}
+.arena-svg .bowl-label {
+  fill: var(--muted);
+  font: 500 12px var(--body);
+}
+.arena-svg .section {
+  fill: #f4f6f8;
+  stroke: #c4cdd6;
+  stroke-width: 1;
+}
+.arena-svg .section.hl.advance {
+  fill: var(--advance);
+}
+.arena-svg .section.hl.game_week {
+  fill: var(--week);
+}
+.arena-svg .section.hl.game_day {
+  fill: var(--day);
+}
+.arena-svg .section.hl.closed {
+  fill: #9aa6b5;
+}
+.arena-svg .section.marked {
+  fill: var(--navy);
+  stroke: var(--navy);
+}
+.arena-svg.compact .section.hl {
+  fill: #cfe0ea;
+}
+.arena-svg .section-label {
+  fill: var(--muted);
+  font: 600 13px var(--display);
+}
+.arena-svg .section-label.hl,
+.arena-svg .section-label.marked {
+  fill: #fff;
+}
+.arena-svg.compact .section-label {
+  font-size: 32px;
+}
+.lot-map {
+  width: 210px;
+  flex: none;
+}
 .section-detail h3 + p {
   color: var(--muted);
   margin-top: 2px;
@@ -625,6 +699,10 @@ main {
 .review-title h2 {
   font-size: 32px;
   font-weight: 700;
+}
+.review-title .practice-tag {
+  display: inline-block;
+  margin-top: 8px;
 }
 .practice-tag {
   border: 1px solid var(--week);
@@ -1146,6 +1224,9 @@ footer {
 }
 
 @media (max-width: 960px) {
+  .section-detail {
+    grid-template-columns: 1fr;
+  }
   .game {
     grid-template-columns: 1fr;
     grid-template-areas: "head" "price" "chart";
@@ -1165,6 +1246,10 @@ footer {
   }
 }
 @media (max-width: 560px) {
+  .lot-map {
+    width: 100%;
+    max-width: 320px;
+  }
   main {
     padding: 20px 14px 32px;
   }

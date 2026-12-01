@@ -1,51 +1,59 @@
 {
-  "captured_at_utc": "2026-11-25T16:59:43.715198+00:00",
-  "browser": "Microsoft Edge via Playwright",
-  "checks_passed": 12,
+  "captured_at_utc": "2026-12-01T00:23:27.550256+00:00",
+  "browser": "Chromium 158.0.8127.88 via Playwright",
+  "checks_passed": 15,
   "checks": [
     "Initial official base price CAD32",
     "Game-week Monday changes real primary base to CAD36",
     "Game-day precedence changes base to CAD39",
     "Changed inputs invalidate in-flight review and disable save",
     "Saved reviewed inputs and rationale",
+    "Game-day salvage prices below cost at CAD35 and is labeled",
+    "Below-cost acceptance is refused without acknowledgment",
+    "Acknowledged below-cost decision is saved",
     "Missing secondary evidence blocks reprice",
     "CSV quote import checks and reviews both records",
     "Audit CSV reconciles to displayed saved recommendation",
-    "Decision survives page reload",
+    "Decisions survive page reload",
     "390px mobile viewport has no page overflow",
     "Mobile inventory review works without horizontal page overflow",
     "Refreshed source prices, row scope and timestamp update all derived labels"
   ],
   "page_errors": [],
+  "console_errors": [],
   "recording_disclosure": "Automated walkthrough of the working local application, including labeled practice inputs. Not manual development footage.",
   "screenshots": [
     {
       "file": "price-calendar.png",
-      "sha256": "e8692c17141cc8b5cf5214e85aea8cc0ef2f239319d3bed24fc3bd409e170970"
+      "sha256": "e4464e4bce582231f944ecbc30c6063e0e97600f067a0d421a7fd275a0914500"
     },
     {
       "file": "game-day-pricing.png",
-      "sha256": "4f4caf9f081fa19c90fc1f7d4d80b9c863cfce89f4315bb069d61110b17b27cd"
+      "sha256": "289376aa72e062f78565aabed7d3fec206a80ca592533075d24959621927c1a5"
     },
     {
       "file": "inventory-review.png",
-      "sha256": "9e0970e6db144756ed325dd10ca4b9f03b2aa5793123cc0bb49dcb3051d4a28e"
+      "sha256": "cf83caa27e30c790887b5587e1e879d8f939b84914de91f2cf505be29704c3bf"
+    },
+    {
+      "file": "game-day-salvage.png",
+      "sha256": "c6ff990f3d695c9e2d02e9419209f683dbbf87f63c1cc993e6e01c1b2a9199e7"
     },
     {
       "file": "cost-floor-conflict.png",
-      "sha256": "a9297ce8159e1d364e88eaf0f587a31f7d0b618ee3bfaf6556d0b901fc865d6d"
+      "sha256": "601b60c967bb0c671446bc232709c0da77eb37461a1070246ff2f9ef8c8d1a80"
     },
     {
       "file": "decision-log.png",
-      "sha256": "29ded8e5afaa2a5743ecb47f73a8e38161c8ff91fa8b38ae3e745dd7b75421f6"
+      "sha256": "bf67e0c880bb54d80e9748eb7f893fb8c2e2b937d35553168f6da6e02c84f566"
     },
     {
       "file": "attendance-history.png",
-      "sha256": "477aef94fdf77ac599fac34b732f5ee1fb19c57daf1dd1d6e21a59414c2da5bc"
+      "sha256": "ecaa0948eebbc223de2dd2f0188b12b16dc839051c57de30db1370aff851b150"
     },
     {
       "file": "mobile-calendar.png",
-      "sha256": "2ad1045432277cf75a647919ae1422f67dc7aafaaa1509021376752eac38c449"
+      "sha256": "e67ca4ecefb6055ef0e4ec4f245719eebb77e4427e706135df0e549f8d26b293"
     }
   ]
 }

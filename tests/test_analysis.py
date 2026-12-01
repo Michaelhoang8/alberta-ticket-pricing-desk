@@ -203,3 +203,16 @@ class ObservedCheckoutTests(unittest.TestCase):
         cap = round(3900 * 1.05) + c["flat_fee_cents_per_ticket"]
         self.assertEqual(cap, 4920)
         self.assertAlmostEqual(4185 / (cap * 0.9), 0.9451, places=4)
+
+
+class MarketWatchTests(unittest.TestCase):
+    def test_market_watch_is_newest_first_and_keeps_no_resale_rows(self):
+        from ticketdesk.pipeline import market_watch
+
+        rows = market_watch()
+        stamps = [r["observed_at_local"] for r in rows]
+        self.assertEqual(stamps, sorted(stamps, reverse=True))
+        # A secondary row with a blank price records that nothing was listed.
+        empty = [r for r in rows if r["channel"] == "secondary" and r["all_in_cents"] is None]
+        self.assertTrue(empty)
+        self.assertTrue(all(r["source"] == "Ticketmaster resale" for r in empty))

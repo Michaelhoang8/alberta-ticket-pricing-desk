@@ -144,6 +144,31 @@
             </div>
             <p id="buy-basis" class="footnote"></p>
           </div>
+          <div class="watch-card">
+            <div class="buy-head">
+              <h3>Market watch</h3>
+              <span class="muted"
+                >Checks of the public event pages, logged by hand, newest first; ≈ converted from
+                US$</span
+              >
+            </div>
+            <p id="watch-summary" class="watch-summary"></p>
+            <div class="table-scroll">
+              <table class="watch-table">
+                <thead>
+                  <tr>
+                    <th>Checked</th>
+                    <th>Where</th>
+                    <th>Seats</th>
+                    <th class="num">All-in per ticket</th>
+                    <th class="num">vs box office</th>
+                    <th>Supply</th>
+                  </tr>
+                </thead>
+                <tbody id="watch"></tbody>
+              </table>
+            </div>
+          </div>
           <div class="calendar-footer">
             <span><b id="upcoming-count">9</b> home games in the snapshot</span>
             <span><b>21.9%</b> from advance to game-day price</span>
@@ -350,7 +375,9 @@
             <h2>Where the numbers come from</h2>
             <p>
               The snapshot holds 18 scheduled games, 9 of them at home, and 3 published price steps
-              covering 8 sections. Prices are box-office base fares, not checkout totals.
+              covering 8 sections. The calendar uses box-office base fares. The price-by-seat map
+              and the buy-or-pass panel add prices read by hand from public event pages on 30
+              November and 1 December, including the fees from one real checkout.
             </p>
             <ul class="source-list">
               <li>
@@ -373,6 +400,24 @@
                   rel="noreferrer"
                   >SeatData past resale prices</a
                 ><span>Final cheapest resale ticket for 23 past home games, 2022–2024</span>
+              </li>
+              <li>
+                <a
+                  href="https://www.ticketmaster.ca/calgary-roughnecks-vs-colorado-mammoth-calgary-alberta-12-19-2026/event/1100654D8822705A"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Ticketmaster event page, Dec 19</a
+                ><span
+                  >Checkout fees (C$6 service, C$4.50 order) and box-office prices by section</span
+                >
+              </li>
+              <li>
+                <a
+                  href="https://www.stubhub.ca/calgary-roughnecks-calgary-tickets-12-19-2026/event/162632555/"
+                  target="_blank"
+                  rel="noreferrer"
+                  >StubHub event page, Dec 19</a
+                ><span>Cheapest Endzone Plus resale asks, which are offers, not sales</span>
               </li>
             </ul>
             <h3>Time and scope</h3>

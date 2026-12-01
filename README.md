@@ -29,7 +29,7 @@ Each one comes from real public prices or a simulation that runs the shipped pri
 
 | Analyst task | Implementation |
 |---|---|
-| Monitor multiple events | Home-game calendar with review date, current published primary price and the next price-change deadline |
+| Monitor multiple events | Home-game calendar with review date, current published primary price and the next price-change deadline; a market-watch table of every logged box-office and resale check for the selected game |
 | Evaluate seating inventory | Seating chart of the Saddledome (press, 100 and 200 levels, rows split at the Endzone Plus line; each lot's section and row marked) with a price-by-seat view of real box-office prices by section; four labeled paper positions with section, row, quantity, acquisition cost and buyer all-in asking price |
 | Compare market quotes | CSV import; checks event, section, row, quantity, CAD currency, fee completeness, observation time and explicit comparability |
 | Make a pricing decision | Median qualified secondary quote less C$1, constrained by seller deductions, a ±15% adjustment limit and a floor that steps down as the event nears: cost + margin, then break-even inside 72 hours, then salvage inside 24 hours |
@@ -108,9 +108,9 @@ The review rejects observations over 24 hours old (6 hours on game day) or dated
 
 ## Validation and evidence
 
-- 65 Python tests cover price/date boundaries, fee floors, the perishable floor schedule and its tier boundaries, exact money calculations, stale or incomparable quotes, blocked and below-cost decisions, CSV import edge cases (Excel BOM, non-ASCII digits, formula injection), host/origin checks, the HTTP service and audit-log immutability, plus the buy-side arithmetic, simulator calibration, market-log and seat-price validation, the stress grid and the v3 persistence rule.
+- 66 Python tests cover price/date boundaries, fee floors, the perishable floor schedule and its tier boundaries, exact money calculations, stale or incomparable quotes, blocked and below-cost decisions, CSV import edge cases (Excel BOM, non-ASCII digits, formula injection), host/origin checks, the HTTP service and audit-log immutability, plus the buy-side arithmetic, simulator calibration, market-log and seat-price validation, the stress grid and the v3 persistence rule.
 - 15 workbook checks recalculate the delivered formulas in LibreOffice across phase boundaries, blank and typed-text review dates, the last copied row, historical statistics and source fares. [Workbook evidence](tests/workbook-validation.json)
-- 18 browser checks exercise date controls, the price-by-seat map, the buy-or-pass panel, the market-moves grid, all four inventory cases, the below-cost acknowledgment, an in-flight input change, quote import, decision persistence/export, a 390px mobile layout, and zero page or console errors. [Browser evidence](tests/browser-validation.json)
+- 19 browser checks exercise date controls, the price-by-seat map, the buy-or-pass panel, market watch, the market-moves grid, all four inventory cases, the below-cost acknowledgment, an in-flight input change, quote import, decision persistence/export, a 390px mobile layout, and zero page or console errors. [Browser evidence](tests/browser-validation.json)
 - [GitHub Actions](.github/workflows/test.yml) runs the suite on Python 3.10 and 3.12, checks formatting with Black and verifies that every generated data and report file is reproduced byte-for-byte. It does not claim native Excel testing.
 
 Screenshots show actual app renders or the delivered workbook rendered by LibreOffice. The video is an **automated demonstration**, not a recording of manual development or live trading. [Recording disclosure](docs/recordings/README.md)

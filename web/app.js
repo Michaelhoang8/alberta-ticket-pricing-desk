@@ -500,6 +500,56 @@ function renderBuy(resetResale = false) {
     `The default resale price is the cap: while the box office has seats, a buyer can pay ${cad(buyCap())} there on game day, so resale listings above it rarely sell. Unsold tickets are worth nothing.`;
 }
 
+/* Market watch: the hand-recorded checks for the selected game. */
+function renderWatch() {
+  const e = data.events[selected];
+  const rows = (data.market_watch || []).filter((r) => r.event_id === e.event_id);
+  if (!rows.length) {
+    $("#watch").innerHTML =
+      '<tr><td colspan="6">No market checks logged for this game yet. The routine is in data/market-log/README.md.</td></tr>';
+    $("#watch-summary").textContent = "";
+    return;
+  }
+  const day = (r) => r.observed_at_local.slice(0, 10);
+  const boxOn = (d) =>
+    rows.find((r) => r.channel === "primary" && day(r) === d && r.all_in_cents != null);
+  const when = (r) =>
+    `${date(day(r), { month: "short" })} ${date(day(r), { day: "numeric" })}, ${r.observed_at_local.slice(11)}`;
+  $("#watch").innerHTML = rows
+    .map((r) => {
+      const box = boxOn(day(r));
+      const vs =
+        r.channel === "secondary" && r.all_in_cents != null && box
+          ? `${r.all_in_cents >= box.all_in_cents ? "+" : "−"}${Math.round(Math.abs(r.all_in_cents / box.all_in_cents - 1) * 100)}%`
+          : "";
+      const price =
+        r.all_in_cents == null
+          ? r.channel === "secondary"
+            ? "No resale listed"
+            : "—"
+          : `${/US\$/.test(r.notes) ? "≈ " : ""}${cad(r.all_in_cents)}`;
+      const supply =
+        r.listings == null
+          ? ""
+          : r.channel === "primary"
+            ? `${r.listings} box-office pairs`
+            : r.listings === 0
+              ? ""
+              : `${r.listings} listings`;
+      return `<tr title="${esc(r.notes)}"><td>${when(r)}</td><td>${esc(r.channel === "primary" ? "Box office" : r.source)}</td><td>${esc(r.section.replace(/-/g, "–"))}${r.row ? `, row ${esc(r.row)}` : ""}</td><td class="num">${price}</td><td class="num">${vs}</td><td>${esc(supply)}</td></tr>`;
+    })
+    .join("");
+  const latest = rows[0].observed_at_local.slice(0, 10);
+  const box = boxOn(latest);
+  const resale = rows
+    .filter((r) => day(r) === latest && r.channel === "secondary" && r.all_in_cents != null)
+    .map((r) => r.all_in_cents);
+  $("#watch-summary").textContent =
+    box && resale.length
+      ? `Latest check: resale starts ${Math.round((Math.min(...resale) / box.all_in_cents - 1) * 100)}% above the box office's ${cad(box.all_in_cents)} all-in${box.listings ? `, with ${box.listings} box-office pairs still for sale` : ""}. Listings are asks; while the box office has seats, they rarely clear above it.`
+      : "";
+}
+
 function renderCalendar() {
   const prices = Object.fromEntries(data.primary_prices.map((p) => [p.phase, p]));
   document.querySelectorAll("[data-phase]").forEach((node) => {
@@ -513,6 +563,7 @@ function renderCalendar() {
     `${increase.toFixed(1)}%`;
   renderArena(prices);
   renderBuy();
+  renderWatch();
   $(".section-chips").innerHTML = prices.advance.sections
     .map((section) => `<span>${esc(section)}</span>`)
     .join("");

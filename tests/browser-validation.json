@@ -1,11 +1,12 @@
 {
-  "captured_at_utc": "2026-12-01T21:18:17.357252+00:00",
+  "captured_at_utc": "2026-12-01T21:28:11.482285+00:00",
   "browser": "Chromium 158.0.8127.88 via Playwright",
-  "checks_passed": 18,
+  "checks_passed": 19,
   "checks": [
     "Initial official base price CAD32",
     "Price-by-seat map shows recorded box-office tiers and the row-9 step",
     "Buy-or-pass uses the observed checkout fees and the box-office cap",
+    "Market watch lists the logged checks for the selected game, newest first",
     "Game-week Monday changes real primary base to CAD36",
     "Game-day precedence changes base to CAD39",
     "Market-moves grid re-runs the policy: hold far out, follow near the game",
@@ -28,7 +29,7 @@
   "screenshots": [
     {
       "file": "price-calendar.png",
-      "sha256": "962fe2395f858b85216f51b84443d39333e45179aa7da980aa50b2299c164c4c"
+      "sha256": "cfc671c60f1f178673aea7c8faa00ca9bfec438bf1eea53f2a20842f6e1d8d1e"
     },
     {
       "file": "price-by-seat.png",
@@ -36,7 +37,7 @@
     },
     {
       "file": "game-day-pricing.png",
-      "sha256": "bb90259095ace558e82d845cd955d4022ada517439b7113925bd51d8a1c0a0c5"
+      "sha256": "36267f01fe3d6a50e8a2d3378055289b2c9c54430249f4e10271a1fa637a0d34"
     },
     {
       "file": "inventory-review.png",
@@ -52,7 +53,7 @@
     },
     {
       "file": "decision-log.png",
-      "sha256": "c6396ebc15e9dba19c803c96397c2268754aff4a65ee7540f426cb3b34c8b232"
+      "sha256": "8ea415122a2afe5b4954d449865c244c6929f2186d65f908bbae3e3d3e8d043c"
     },
     {
       "file": "attendance-history.png",
@@ -60,7 +61,7 @@
     },
     {
       "file": "mobile-calendar.png",
-      "sha256": "801a2fcf7488d0a93a609aaac61a6ea225ef5682d6dce28de7a3cc8118b13222"
+      "sha256": "8e7564c3ec9083c1282c96a23d68bb3af1b0a73e8e9202b1e9f70ceb35f3daaa"
     }
   ]
 }

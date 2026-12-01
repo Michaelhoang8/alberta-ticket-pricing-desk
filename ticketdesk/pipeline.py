@@ -95,6 +95,32 @@ def observed_checkout(path=ROOT / "data/market-log/observations.csv"):
     }
 
 
+def market_watch(path=ROOT / "data/market-log/observations.csv"):
+    """Hand-recorded market checks, newest first, for the calendar's market-watch table."""
+    path = Path(path)
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = []
+        for r in csv.DictReader(handle):
+            cents = r["all_in_cents"].strip()
+            listings = r["listings_in_section"].strip()
+            rows.append(
+                {
+                    "observed_at_local": r["observed_at_local"],
+                    "event_id": r["event_id"],
+                    "channel": r["channel"],
+                    "source": r["source"],
+                    "section": r["section"],
+                    "row": r["row"],
+                    "all_in_cents": int(cents) if cents else None,
+                    "listings": int(listings) if listings else None,
+                    "notes": r["notes"],
+                }
+            )
+    return sorted(rows, key=lambda r: r["observed_at_local"], reverse=True)
+
+
 def workbench(as_of=SNAPSHOT_DATE):
     events = records(read_json(ROOT / "data/processed/events.json"), "events")
     prices = records(read_json(ROOT / "data/processed/primary_prices.json"), "prices")
@@ -120,6 +146,7 @@ def workbench(as_of=SNAPSHOT_DATE):
         "historical_context": read_json(historical) if historical.exists() else None,
         "seat_prices": seat_prices(),
         "observed_checkout": observed_checkout(),
+        "market_watch": market_watch(),
         "source_url": "https://calgaryroughnecks.com/endzone-plus/",
         "schedule_url": "https://calgaryroughnecks.com/events/",
         "data_note": "Published base prices exclude fees and taxes. Availability and resale transactions are not observed.",

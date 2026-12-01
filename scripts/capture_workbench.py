@@ -106,6 +106,11 @@ def main():
                 page.locator("#buy-reset").click()
                 expect(page.locator("#buy-resale")).to_have_value("49.20")
                 checks.append("Buy-or-pass uses the observed checkout fees and the box-office cap")
+                expect(page.locator("#watch-summary")).to_contain_text("above the box office")
+                expect(page.locator("#watch tr").first).to_contain_text("StubHub")
+                checks.append(
+                    "Market watch lists the logged checks for the selected game, newest first"
+                )
                 page.wait_for_timeout(1600)
                 page.locator("#as-of").fill("2026-12-14")
                 page.locator("#as-of").dispatch_event("change")

@@ -1602,3 +1602,36 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+/* Market watch. */
+.watch-card {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 22px 24px;
+}
+.watch-summary {
+  margin: 0 0 10px;
+  color: var(--text);
+}
+.watch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.watch-table th,
+.watch-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+.watch-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.watch-table .num {
+  text-align: right;
+}

@@ -5,5 +5,5 @@
   "current_min_base_cents": 3200,
   "current_max_base_cents": 3200,
   "source_events_lf_normalized_sha256": "380a0828b4a573c14bd3b4bfe39c79942adb8d7e1e3eca485ed12a2507b61f4b",
-  "practice_cases": 3
+  "practice_cases": 4
 }

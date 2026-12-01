@@ -32,7 +32,9 @@ BEFORE DELETE ON review_log
 BEGIN SELECT RAISE(ABORT, 'review_log is append-only'); END;
 
 -- SQL-facing view avoids repeatedly parsing nested policy output in reports.
-CREATE VIEW IF NOT EXISTS review_outcomes AS
+-- Views hold no data, so it is rebuilt to pick up new policy fields.
+DROP VIEW IF EXISTS review_outcomes;
+CREATE VIEW review_outcomes AS
 SELECT
     id,
     recorded_at,
@@ -44,6 +46,9 @@ SELECT
     json_extract(result_json, '$.input_hash') AS input_hash,
     json_extract(result_json, '$.status') AS status,
     json_extract(result_json, '$.priority') AS priority,
+    json_extract(result_json, '$.floor_tier') AS floor_tier,
+    json_extract(result_json, '$.below_cost') AS below_cost,
+    json_extract(result_json, '$.hours_to_event') AS hours_to_event,
     json_extract(result_json, '$.currency') AS currency,
     json_extract(result_json, '$.current_price_cents') AS current_price_cents,
     json_extract(result_json, '$.suggested_price_cents') AS suggested_price_cents,

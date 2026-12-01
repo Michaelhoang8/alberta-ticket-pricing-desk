@@ -1,4 +1,5 @@
 """Loopback-only workbench with authoritative Python reviews and an audit log."""
+
 import csv
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -6,121 +7,365 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
 from pathlib import Path
+import re
 import sqlite3
 from urllib.parse import urlparse, parse_qs
-from .pipeline import ROOT, workbench, read_json
-from .engine import review_lot, expected_profit_cents
+from .calendar import eligible_seat, price_phase, utc_to_venue_date
+from .pipeline import ROOT, SNAPSHOT_DATE, read_json, records, workbench
+from .engine import (
+    break_even_probability,
+    expected_proceeds_cents,
+    expected_profit_cents,
+    review_lot,
+)
+
+CLOCKS = ("fixed", "server")
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": (
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    ),
+}
+INTEGER = re.compile(r"[+-]?[0-9]{1,12}")
 
 
 @contextmanager
 def database(path):
-    db=sqlite3.connect(path)
+    db = sqlite3.connect(path)
     try:
-        with db: yield db
-    finally: db.close()
+        with db:
+            yield db
+    finally:
+        db.close()
 
 
 def initialize_db(path):
-    path.parent.mkdir(parents=True,exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     with database(path) as db:
-        db.executescript((ROOT/'sql/schema.sql').read_text(encoding='utf-8'))
+        db.executescript((ROOT / "sql/schema.sql").read_text(encoding="utf-8"))
 
 
 def safe_csv(value):
-    text=str(value if value is not None else '')
-    return "'"+text if text.lstrip().startswith(('=','+','-','@')) else text
+    """Neutralize spreadsheet formulas (OWASP CSV injection list) in exported cells."""
+    text = str(value if value is not None else "")
+    risky = text[:1] in ("\t", "\r") or text.lstrip().startswith(("=", "+", "-", "@"))
+    return "'" + text if risky else text
+
+
+def _ascii_integer(value, name):
+    # int() alone accepts "1_000" and non-ASCII digits; quotes must be plain integers.
+    if not INTEGER.fullmatch(value):
+        raise ValueError(f"{name} must be a whole number of cents or tickets")
+    return int(value)
 
 
 def parse_quotes(text):
-    reader=csv.DictReader(io.StringIO(text))
-    headers=reader.fieldnames or []
-    if len(headers)!=len(set(headers)) or any(not header.strip() for header in headers):
-        raise ValueError('CSV headers must be unique and nonempty')
-    required={'quote_id','event_id','section','row','currency','quantity','price_cents','channel','fee_basis','comparable','observed_at'}
-    if not required.issubset(reader.fieldnames or []):
-        raise ValueError('Missing quote columns: '+', '.join(sorted(required-set(reader.fieldnames or []))))
-    rows=[]
-    for line,row in enumerate(reader,2):
-        if len(rows)>=500: raise ValueError('Maximum 500 quotes per import')
+    if not isinstance(text, str):
+        raise ValueError("CSV must be text")
+    # Excel's "CSV UTF-8" export starts with a byte-order mark.
+    reader = csv.DictReader(io.StringIO(text.removeprefix("\ufeff")))
+    headers = [header.strip() for header in reader.fieldnames or []]
+    if len(headers) != len(set(headers)) or any(not header for header in headers):
+        raise ValueError("CSV headers must be unique and nonempty")
+    reader.fieldnames = headers
+    required = {
+        "quote_id",
+        "event_id",
+        "section",
+        "row",
+        "currency",
+        "quantity",
+        "price_cents",
+        "channel",
+        "fee_basis",
+        "comparable",
+        "observed_at",
+    }
+    if not required.issubset(headers):
+        raise ValueError("Missing quote columns: " + ", ".join(sorted(required - set(headers))))
+    rows = []
+    for row in reader:
+        line = reader.line_num
+        if len(rows) >= 500:
+            raise ValueError("Maximum 500 quotes per import")
         try:
-            if None in row: raise ValueError('Extra fields')
-            row={k:(v or '').strip() for k,v in row.items()}
-            row['quantity']=int(row['quantity']);row['price_cents']=int(row['price_cents'])
-            if row['comparable'].lower() not in {'true','false'}: raise ValueError('comparable must be true or false')
-            row['comparable']=row['comparable'].lower()=='true'
-        except (ValueError,TypeError) as exc: raise ValueError(f'CSV line {line}: {exc}') from exc
+            if None in row:
+                raise ValueError("Extra fields")
+            row = {k: (v or "").strip() for k, v in row.items()}
+            row["quantity"] = _ascii_integer(row["quantity"], "quantity")
+            row["price_cents"] = _ascii_integer(row["price_cents"], "price_cents")
+            if row["comparable"].lower() not in {"true", "false"}:
+                raise ValueError("comparable must be true or false")
+            row["comparable"] = row["comparable"].lower() == "true"
+        except (ValueError, TypeError) as exc:
+            raise ValueError(f"CSV line {line}: {exc}") from exc
         rows.append(row)
-    if not rows: raise ValueError('CSV contains no quotes')
-    if len({r['quote_id'] for r in rows})!=len(rows): raise ValueError('Duplicate quote IDs')
+    if not rows:
+        raise ValueError("CSV contains no quotes")
+    if len({r["quote_id"] for r in rows}) != len(rows):
+        raise ValueError("Duplicate quote IDs")
     return rows
 
 
-def make_handler(db_path):
-    class Handler(SimpleHTTPRequestHandler):
-        def __init__(self,*args,**kwargs):
-            super().__init__(*args,directory=str(ROOT/'web'),**kwargs)
+SENSITIVITY_PROBABILITIES = ("0.25", "0.50", "0.75", "1.00")
+DISPOSITIONS = {"accept", "hold", "escalate"}
+ACCEPTABLE_STATUSES = {"PRICE_CHANGE", "HOLD"}
+MAX_BODY_BYTES = 65_536
+CSV_COLUMNS = (
+    "id",
+    "recorded_at",
+    "lot_id",
+    "disposition",
+    "note",
+    "status",
+    "floor_tier",
+    "suggested_cents",
+    "below_cost",
+    "input_hash",
+)
 
-        def respond(self,value,status=200):
-            data=json.dumps(value,ensure_ascii=False).encode()
-            self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
+
+def with_clock(payload, clock):
+    """In server-clock mode the review time is the server's, never the client's."""
+    if clock not in CLOCKS:
+        raise ValueError("Unknown clock mode")
+    if clock == "server":
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        payload = {**payload, "as_of": now.isoformat().replace("+00:00", "Z")}
+    return payload
+
+
+def primary_context(lot, event, as_of):
+    """Published Endzone Plus base fare for this seat on the review date, if eligible.
+
+    Context only: a base fare before fees and taxes is not comparable to an all-in
+    resale quote, so it never sets the suggested price.
+    """
+    eligible = eligible_seat(lot["section"], lot["row"])
+    context = {"endzone_plus_eligible": eligible, "fees_included": False}
+    if eligible:
+        prices = records(read_json(ROOT / "data/processed/primary_prices.json"), "prices")
+        phase = price_phase(
+            utc_to_venue_date(event["start_time"]),
+            utc_to_venue_date(as_of),
+            {row["phase"]: row["price_cents"] for row in prices},
+        )
+        context.update(
+            phase=phase["phase"],
+            published_base_cents=phase["published_base_cents"],
+            source_url=prices[0]["source_url"],
+        )
+    return context
+
+
+def review_with_sensitivity(payload, clock="fixed"):
+    """Run the policy and attach sale-probability scenarios for the priced lot."""
+    payload = with_clock(payload, clock)
+    lot = payload["lot"]
+    result = review_lot(lot, payload["quotes"], payload["event"], payload["as_of"])
+    result["clock"] = clock
+    result["primary_context"] = primary_context(lot, payload["event"], payload["as_of"])
+    suggested = result["suggested_price_cents"]
+    price = suggested or lot["asking_price_cents"]
+    result["sensitivity_price_cents"] = price
+    result["sensitivity_price_basis"] = "suggested" if suggested else "current_ask"
+    result["break_even_sale_probability"] = break_even_probability(
+        lot["quantity"], lot["unit_cost_cents"], price, lot["seller_fee_bps"]
+    )
+    result["sensitivity"] = [
+        {
+            "sale_probability": p,
+            # Repricing view: cash recovered; acquisition cost is already spent.
+            "expected_proceeds_cents": expected_proceeds_cents(
+                lot["quantity"], price, lot["seller_fee_bps"], p
+            ),
+            # Buying view: whether the position as a whole made money.
+            "expected_net_profit_cents": expected_profit_cents(
+                lot["quantity"], lot["unit_cost_cents"], price, lot["seller_fee_bps"], p
+            ),
+        }
+        for p in SENSITIVITY_PROBABILITIES
+    ]
+    return result
+
+
+def record_decision(db_path, payload, clock="fixed"):
+    """Validate the analyst decision, then append it with the exact reviewed inputs."""
+    payload = with_clock(payload, clock)
+    result = review_with_sensitivity(payload)
+    result["clock"] = clock
+    note = payload.get("note", "")
+    disposition = payload.get("disposition")
+    if not isinstance(note, str):
+        raise ValueError("Decision note must be text")
+    note = note.strip()
+    if not 10 <= len(note) <= 2000:
+        raise ValueError("Decision note must be 10–2000 characters")
+    if disposition not in DISPOSITIONS:
+        raise ValueError("Invalid disposition")
+    if disposition == "accept" and result["status"] not in ACCEPTABLE_STATUSES:
+        raise ValueError("Cannot accept a blocked recommendation; hold or escalate")
+    if (
+        disposition == "accept"
+        and result["below_cost"]
+        and payload.get("acknowledge_below_cost") is not True
+    ):
+        raise ValueError("Accepting a below-cost price requires explicit acknowledgment")
+    with database(db_path) as db:
+        cursor = db.execute(
+            "INSERT INTO review_log(recorded_at, lot_id, disposition, note, inputs_json, result_json)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                datetime.now(timezone.utc).isoformat(),
+                payload["lot"]["lot_id"],
+                disposition,
+                note,
+                json.dumps(payload, sort_keys=True),
+                json.dumps(result, sort_keys=True),
+            ),
+        )
+        result["decision_id"] = cursor.lastrowid
+    return result
+
+
+def load_decisions(db_path):
+    with database(db_path) as db:
+        rows = db.execute(
+            "SELECT id, recorded_at, lot_id, disposition, note, result_json"
+            " FROM review_log ORDER BY id DESC"
+        ).fetchall()
+    keys = ("id", "recorded_at", "lot_id", "disposition", "note", "result")
+    items = [dict(zip(keys, row)) for row in rows]
+    for item in items:
+        item["result"] = json.loads(item["result"])
+    return items
+
+
+def decisions_csv(items):
+    """CSV export with a BOM for Excel and formula-injection guarding on every cell."""
+    out = io.StringIO(newline="")
+    writer = csv.writer(out)
+    writer.writerow(CSV_COLUMNS)
+    for item in items:
+        result = item["result"]
+        values = [
+            item["id"],
+            item["recorded_at"],
+            item["lot_id"],
+            item["disposition"],
+            item["note"],
+            result["status"],
+            result.get("floor_tier"),
+            result["suggested_price_cents"],
+            result.get("below_cost"),
+            result["input_hash"],
+        ]
+        writer.writerow([safe_csv(value) for value in values])
+    return out.getvalue().encode("utf-8-sig")
+
+
+def make_handler(db_path, clock="fixed"):
+    if clock not in CLOCKS:
+        raise ValueError("Unknown clock mode")
+
+    class Handler(SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(ROOT / "web"), **kwargs)
+
+        def end_headers(self):
+            for name, value in SECURITY_HEADERS.items():
+                self.send_header(name, value)
+            super().end_headers()
+
+        def local_host(self):
+            # Rejecting other Host names blocks DNS-rebinding pages from reading the API.
+            port = self.server.server_port
+            return self.headers.get("Host") in {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+        def respond(self, value, status=200):
+            self.send_bytes(
+                json.dumps(value, ensure_ascii=False).encode(),
+                "application/json; charset=utf-8",
+                status,
+                {"Cache-Control": "no-store"},
+            )
+
+        def send_bytes(self, data, content_type, status=200, headers=None):
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
+            for name, value in (headers or {}).items():
+                self.send_header(name, value)
+            self.end_headers()
+            self.wfile.write(data)
 
         def do_GET(self):
-            route=urlparse(self.path)
+            if not self.local_host():
+                return self.respond({"error": "Host not allowed"}, 403)
+            route = urlparse(self.path)
             try:
-                if route.path=='/api/workbench':
-                    day=parse_qs(route.query).get('as_of',['2026-11-25'])[0]
+                if route.path == "/api/workbench":
+                    day = parse_qs(route.query).get("as_of", [SNAPSHOT_DATE])[0]
                     return self.respond(workbench(day))
-                if route.path=='/api/practice': return self.respond(read_json(ROOT/'data/scenarios/practice.json'))
-                if route.path in {'/api/decisions','/api/decisions.csv'}:
-                    with database(db_path) as db:
-                        rows=db.execute('SELECT id,recorded_at,lot_id,disposition,note,result_json FROM review_log ORDER BY id DESC').fetchall()
-                    items=[dict(zip(['id','recorded_at','lot_id','disposition','note','result'],r)) for r in rows]
-                    for item in items:item['result']=json.loads(item['result'])
-                    if route.path.endswith('.csv'):
-                        out=io.StringIO(newline='');w=csv.writer(out);w.writerow(['id','recorded_at','lot_id','disposition','note','status','suggested_cents','input_hash'])
-                        for item in items:w.writerow([safe_csv(v) for v in [item['id'],item['recorded_at'],item['lot_id'],item['disposition'],item['note'],item['result']['status'],item['result']['suggested_price_cents'],item['result']['input_hash']]])
-                        content=out.getvalue().encode('utf-8-sig');self.send_response(200);self.send_header('Content-Type','text/csv');self.send_header('Content-Disposition','attachment; filename="decision-log.csv"');self.end_headers();self.wfile.write(content);return
-                    return self.respond(items)
-                if route.path.startswith('/api/'): return self.respond({'error':'Not found'},404)
+                if route.path == "/api/practice":
+                    return self.respond(read_json(ROOT / "data/scenarios/practice.json"))
+                if route.path == "/api/decisions":
+                    return self.respond(load_decisions(db_path))
+                if route.path == "/api/decisions.csv":
+                    disposition = 'attachment; filename="decision-log.csv"'
+                    return self.send_bytes(
+                        decisions_csv(load_decisions(db_path)),
+                        "text/csv",
+                        headers={"Content-Disposition": disposition},
+                    )
+                if route.path.startswith("/api/"):
+                    return self.respond({"error": "Not found"}, 404)
                 return super().do_GET()
-            except (ValueError,KeyError) as exc:return self.respond({'error':str(exc)},400)
+            except (ValueError, KeyError) as exc:
+                return self.respond({"error": str(exc)}, 400)
 
         def do_POST(self):
-            origin=self.headers.get('Origin')
-            allowed={f'http://127.0.0.1:{self.server.server_port}',f'http://localhost:{self.server.server_port}'}
-            if origin and origin not in allowed:return self.respond({'error':'Origin not allowed'},403)
-            if self.headers.get('Content-Type','').split(';')[0]!='application/json':return self.respond({'error':'JSON required'},415)
+            if not self.local_host():
+                return self.respond({"error": "Host not allowed"}, 403)
+            port = self.server.server_port
+            origin = self.headers.get("Origin")
+            if origin and origin not in {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}:
+                return self.respond({"error": "Origin not allowed"}, 403)
+            if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
+                return self.respond({"error": "JSON required"}, 415)
             try:
-                length=int(self.headers.get('Content-Length','0'))
-                if not 0<length<=65536:return self.respond({'error':'Body must be between 1 and 65536 bytes'},413)
-                payload=json.loads(self.rfile.read(length))
-                if not isinstance(payload,dict):raise ValueError('JSON object required')
-                if self.path=='/api/import-quotes':return self.respond({'quotes':parse_quotes(payload['csv'])})
-                if self.path not in {'/api/review','/api/decisions'}:return self.respond({'error':'Not found'},404)
-                result=review_lot(payload['lot'],payload['quotes'],payload['event'],payload['as_of'])
-                lot=payload['lot']
-                result['sensitivity']=[{'sale_probability':p,'expected_net_profit_cents':expected_profit_cents(lot['quantity'],lot['unit_cost_cents'],result['suggested_price_cents'] or lot['asking_price_cents'],lot['seller_fee_bps'],p)} for p in ['0.25','0.50','0.75','1.00']]
-                if self.path=='/api/decisions':
-                    note=payload.get('note','');disposition=payload.get('disposition')
-                    if not isinstance(note,str):raise ValueError('Decision note must be text')
-                    note=note.strip()
-                    if len(note)<10 or len(note)>2000:raise ValueError('Decision note must be 10–2000 characters')
-                    if disposition not in {'accept','hold','escalate'}:raise ValueError('Invalid disposition')
-                    if disposition=='accept' and result['status'] not in {'PRICE_CHANGE','HOLD'}:raise ValueError('Cannot accept a blocked recommendation; hold or escalate')
-                    with database(db_path) as db:
-                        cursor=db.execute('INSERT INTO review_log(recorded_at,lot_id,disposition,note,inputs_json,result_json) VALUES (?,?,?,?,?,?)',(datetime.now(timezone.utc).isoformat(),lot['lot_id'],disposition,note,json.dumps(payload,sort_keys=True),json.dumps(result,sort_keys=True)))
-                        result['decision_id']=cursor.lastrowid
-                return self.respond(result)
-            except (ValueError,KeyError,TypeError,OverflowError) as exc:return self.respond({'error':str(exc)},400)
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= MAX_BODY_BYTES:
+                    return self.respond({"error": "Body must be between 1 and 65536 bytes"}, 413)
+                payload = json.loads(self.rfile.read(length))
+                if not isinstance(payload, dict):
+                    raise ValueError("JSON object required")
+                if self.path == "/api/import-quotes":
+                    return self.respond({"quotes": parse_quotes(payload["csv"])})
+                if self.path == "/api/review":
+                    return self.respond(review_with_sensitivity(payload, clock))
+                if self.path == "/api/decisions":
+                    return self.respond(record_decision(db_path, payload, clock))
+                return self.respond({"error": "Not found"}, 404)
+            except RecursionError:
+                return self.respond({"error": "JSON is nested too deeply"}, 400)
+            except (ValueError, KeyError, TypeError, OverflowError) as exc:
+                return self.respond({"error": str(exc)}, 400)
 
     return Handler
 
 
-def serve(port=8765, db_path=None):
-    db_path=Path(db_path or ROOT/'runtime/decisions.sqlite')
+def serve(port=8765, db_path=None, clock="fixed"):
+    db_path = Path(db_path or ROOT / "runtime/decisions.sqlite")
     initialize_db(db_path)
-    httpd=ThreadingHTTPServer(('127.0.0.1',port),make_handler(db_path))
-    print(f'Ticket desk: http://127.0.0.1:{httpd.server_port}',flush=True)
-    try:httpd.serve_forever()
-    except KeyboardInterrupt:pass
-    finally:httpd.server_close()
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(db_path, clock))
+    print(f"Ticket desk: http://127.0.0.1:{httpd.server_port} (clock: {clock})", flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()

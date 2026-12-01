@@ -59,6 +59,8 @@ What it shows: the box office has three adult price levels for this game, C$98.4
 
 Two discrepancies were noted: Ticketmaster labels section 204 as Endzone Plus, while the team's offer page lists only 205–207 and 217–221 (the engine follows the offer page); and the three sites display different start times for the same game (6, 7 and 9 p.m.), consistent with time-zone display. The official start is 7:00 p.m. Calgary time.
 
+A second check on 1 December found the 19 December box office unchanged (54 Endzone Plus pairs at C$39.60 listed) and a new "Me + 3" four-ticket offer of up to 25% off; StubHub now priced that game in Canadian dollars (C$57 in row 10). The same day the 2 January game showed 52 box-office pairs, no Ticketmaster resale, and StubHub asks of US$41 in row 10; StubHub's own C$57 and US$41 for matching listings imply about 1.39 CAD/USD, while published November 2026 rates ran 1.41 to 1.43, so that row records C$57 to C$59. SeatGeek returned a bot check on 1 December and was not used.
+
 `scripts/market_log.py` estimates later box-office steps as base × 1.05 plus the observed flat fees, since those fees don't scale with price.
 
 ## Inventory and secondary-market boundary

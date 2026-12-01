@@ -4,6 +4,17 @@ A sports ticket-pricing study built around Calgary Roughnecks schedules, publish
 
 ![Calgary home-game pricing calendar](docs/screenshots/price-calendar.png)
 
+## Findings
+
+Each one comes from real public prices or a simulation that runs the shipped pricing engine; the practice inventory is labeled as invented.
+
+1. **Advance Endzone Plus seats are a pass for regular-season games.** A real checkout puts an advance seat at C$41.85 all-in. While the box office has seats, a buyer can pay C$49.20 there on game day, so resale is capped near that price; after 10% seller deductions the purchase only breaks even if 94.5% of tickets sell. Even at StubHub's C$57 asks it needs 81.6%. ([buy-or-pass panel](#what-it-does), [policy lab](reports/policy-lab.md))
+2. **Seat location changes price by row, not just by section.** In sections 207 and 217–219, Ticketmaster lists rows 2–8 at C$65.95 and rows 9–15 at C$39.60 for the same game: one row back is 40% cheaper. That is why comparable quotes must match the lot's section and row. ([price by seat](docs/screenshots/price-by-seat.png))
+3. **Once a ticket is held, its cost should not set the floor.** A fixed cost floor recovers C$6.78 of C$84 in a weak market because the lot never sells. The shipped floors step down as the game nears (C$25.78). A tested v3 candidate, which follows a market that has stayed below the floor for 48 hours, recovers C$48.75 while keeping below-cost sales at 2% in a strong market. ([policy lab](reports/policy-lab.md))
+4. **The policy holds through a dip and moves late.** If comparable prices fall 20%, the desk escalates instead of cutting with 24 days to go. Inside 72 hours it cuts toward the market, up to 15% a review and no lower than break-even; inside 24 hours it follows below cost to recover cash, up to 35% a review. ([stress grid](docs/screenshots/inventory-review.png))
+
+![Box-office price by seat](docs/screenshots/price-by-seat.png)
+
 ## Review the project
 
 - **[Excel review workbook](reports/ticket-pricing-review.xlsx)** — change the review date to recalculate pricing phases and deadlines; inspect historical attendance and attributed source inputs.

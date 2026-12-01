@@ -5,13 +5,17 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: python -m pip install -r requirements.txt
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -r requirements.txt 'black>=24.0,<27'
+      - run: python -m black --check -l 100 ticketdesk tests scripts
       - run: python -m ticketdesk build
       - run: python scripts/build_historical_context.py
       - run: python -m unittest discover -s tests -v
-      - run: git diff --exit-code -- data/scenarios reports/workbench.json reports/price-calendar.csv reports/build-evidence.json
+      - run: git diff --exit-code -- data/scenarios data/processed/historical_context.json data/historical_manifest.json reports/workbench.json reports/price-calendar.csv reports/build-evidence.json

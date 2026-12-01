@@ -9,6 +9,8 @@ A sports ticket-pricing study built around Calgary Roughnecks schedules, publish
 - **[Excel review workbook](reports/ticket-pricing-review.xlsx)** — change the review date to recalculate pricing phases and deadlines; inspect historical attendance and attributed source inputs.
 - **[Recorded walkthrough](docs/recordings/walkthrough.mp4)** — actual automated browser interaction with the local app.
 - **[Commercial review memo](reports/commercial-review.md)** — findings, pricing decisions and information needed before taking action.
+- **[Policy lab](reports/policy-lab.md)** — is an advance seat a buy, and what each repricing policy recovers in a simulation that runs the shipped engine.
+- **[Market log](data/market-log/README.md)** — hand-recorded real resale and box-office prices, charted against the published price steps.
 - **[Data sources and limitations](docs/DATA-SOURCES.md)** — source provenance, fee basis, timezone interpretation and refresh steps.
 - **[Screenshot gallery](docs/SCREENSHOTS.md)** — calendar, inventory reviews, audit log, attendance and workbook.
 
@@ -17,13 +19,15 @@ A sports ticket-pricing study built around Calgary Roughnecks schedules, publish
 | Analyst task | Implementation |
 |---|---|
 | Monitor multiple events | Home-game calendar with review date, current published primary price and the next price-change deadline |
-| Evaluate seating inventory | Three labeled paper positions with section, row, quantity, acquisition cost and buyer all-in asking price |
+| Evaluate seating inventory | Four labeled paper positions with section, row, quantity, acquisition cost and buyer all-in asking price |
 | Compare market quotes | CSV import; checks event, section, row, quantity, CAD currency, fee completeness, observation time and explicit comparability |
-| Make a pricing decision | Median qualified secondary quote less C$1, constrained by seller deductions, a contribution-margin floor and a ±15% adjustment limit |
-| Flag difficult inventory | Age and event-proximity warnings; no-comparable and below-floor cases require review |
+| Make a pricing decision | Median qualified secondary quote less C$1, constrained by seller deductions, a ±15% adjustment limit and a floor that steps down as the event nears: cost + margin, then break-even inside 72 hours, then salvage inside 24 hours |
+| Flag difficult inventory | Age and event-proximity warnings; no-comparable and below-floor cases require review; below-cost game-day suggestions are labeled loss mitigation |
 | Explain the financial trade-off | Expected lot profit at explicit sale-probability assumptions; no fitted elasticity or claimed revenue uplift |
 | Preserve accountability | Append-only SQLite decision log containing reviewed inputs, rationale, policy version and an input SHA-256; CSV export |
-| Understand sports context | Nine historical Calgary home results and reported attendances; kept separate from current demand assumptions |
+| Understand sports context | Nine official 2024–25 home results and attendances, plus labeled 2025–26 season context (6–12, missed playoffs, ~11,610 average at home, ~60% of capacity) |
+| Advise the buying team | Break-even analysis using an observed checkout (C$41.85 all-in per ticket): advance Endzone Plus seats need about 94% sell-through at the box office's own game-day price |
+| Review policy outcomes | Simulator comparing hold, v1, v2 and no-floor policies across market scenarios and floor cutoffs |
 
 ### Observed data and practice inputs
 
@@ -34,12 +38,14 @@ The **schedule, published primary prices, scores and reported attendance are rea
 | [Calgary Roughnecks schedule](https://calgaryroughnecks.com/events/) | 18 games, including 9 home dates, 2026–27 | Snapshot retrieved 25 November 2026 |
 | [Official Endzone Plus pricing](https://calgaryroughnecks.com/endzone-plus/) | 3 price phases, 8 eligible sections, rows 9+ | C$32 advance, C$36 from game-week Monday, C$39 on game day; **fees and taxes extra** |
 | [NLL record book](https://www.nll.com/wp-content/uploads/2025/10/Record-Book-for-2025-26_Final.pdf#page=271) | 9 home regular-season games, 2024–25 | Scores and reported attendance, printed pages 271–272; not paid-ticket sales |
+| [SeatData](https://seatdata.io/performers/calgary-roughnecks/) | 23 past Calgary home games, 2022–2024 | Final cheapest resale listing per game, transcribed by hand; currency and fee basis not stated, three obvious errors flagged |
+| [Sweeting (2012), *Journal of Political Economy*](https://www.econ.umd.edu/sites/www.econ.umd.edu/files/pubs/SWEETING_PDECLINE_0112.pdf) | MLB resale on StubHub and eBay | Peer-reviewed evidence that resale sellers cut prices 40% or more as games approach |
 
 The published base fare increases **21.9%** from advance to game day. That is an observed pricing rule, not an estimate of resale profit. The historical home sample averages **12,086 reported attendees** and has a **3–6 record**; it omits 2025–26 and must not be described as current form.
 
 ## Run locally
 
-Python 3.12 or newer. No API key, database service or paid account is required.
+Python 3.10 or newer (CI runs 3.10 and 3.12). No API key, database service or paid account is required.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -47,9 +53,9 @@ python -m ticketdesk build
 python -m ticketdesk serve
 ```
 
-Open **http://127.0.0.1:8765**. The app binds only to the local machine. Reviewed decisions are stored in `runtime/decisions.sqlite`, which is ignored by Git. `--port 8767 --db runtime/another-review.sqlite` creates an isolated review session.
+Open **http://127.0.0.1:8765**. The app binds only to the local machine and rejects requests whose `Host` is not `127.0.0.1` or `localhost` (DNS-rebinding protection), cross-origin POSTs and non-JSON bodies; responses carry a restrictive Content-Security-Policy. Reviewed decisions are stored in `runtime/decisions.sqlite`, which is ignored by Git. `--port 8767 --db runtime/another-review.sqlite` creates an isolated review session.
 
-The default pricing-calendar date is **2026-11-25** for reproducibility. Change it in the app or workbook. Practice inventory reviews use the explicitly displayed timestamp **2026-11-25 18:00 UTC**; changing the calendar date does not silently rewrite quote timestamps or inventory history.
+The default pricing-calendar date is **2026-11-25** for reproducibility. Change it in the app or workbook. Practice inventory reviews use the explicitly displayed timestamp **2026-11-25 18:00 UTC**; changing the calendar date does not silently rewrite quote timestamps or inventory history. For real quotes, `python -m ticketdesk serve --clock server` ignores client-supplied review times and reviews at the server's current UTC time; each saved decision records which clock was used.
 
 ## Reproduce the analysis
 
@@ -57,6 +63,7 @@ The default pricing-calendar date is **2026-11-25** for reproducibility. Change 
 python scripts/build_historical_context.py
 python -m ticketdesk build
 python -m unittest discover -s tests -v
+python scripts/policy_lab.py        # optional: needs numpy and matplotlib
 ```
 
 The build uses committed factual inputs, writes the calendar CSV and review JSON, and creates a local SQLite calendar table. It does not make network requests. The historical extract is manually reviewed source transcription; its builder validates and reconciles those facts rather than claiming to download a blocked PDF.
@@ -68,7 +75,16 @@ python scripts/fetch_sources.py
 python -m ticketdesk build
 ```
 
-Inspect changed schedule/pricing semantics before accepting refreshed outputs. The current workbook and screenshot evidence remain dated snapshots until rebuilt. The workbook builder, `scripts/build_workbook.mjs`, uses the Codex bundled `@oai/artifact-tool`; set `ARTIFACT_NODE_ROOT` to the runtime's Node package directory. That authoring runtime is not required to open or edit the delivered `.xlsx` in Excel. Workbook calculation and export/reimport were tested in Artifact Tool; native Excel execution was not tested.
+Inspect changed schedule/pricing semantics before accepting refreshed outputs. The workbook and screenshot evidence remain dated snapshots until rebuilt:
+
+```sh
+python -m pip install -r requirements-dev.txt
+python scripts/build_workbook.py                 # needs LibreOffice for formula checks and previews
+python -m playwright install chromium
+python scripts/capture_workbench.py              # or --channel msedge / --channel chrome
+```
+
+The workbook builder uses openpyxl. Its checks recalculate every formula in headless LibreOffice at several review dates; the file also tells Excel to recalculate fully on open. Native Excel execution is not part of automated testing.
 
 ## Quote import contract
 
@@ -76,16 +92,16 @@ Use [the CSV header template](data/templates/quotes.csv). Prices are **integer C
 
 Required columns: `quote_id,event_id,section,row,currency,quantity,price_cents,channel,fee_basis,comparable,observed_at`.
 
-The review rejects observations over 24 hours old or dated after the review timestamp, conflicting currencies, incomplete fee bases, duplicate quote IDs and mismatched seats/events. Only qualified secondary quotes drive the suggested price. Primary prices remain context because the official offer excludes fees and taxes. See [the decision policy](docs/METHODOLOGY.md) for calculation examples and assumptions.
+The review rejects observations over 24 hours old (6 hours on game day) or dated after the review timestamp, conflicting currencies, incomplete fee bases, duplicate quote IDs and mismatched seats/events. Only qualified secondary quotes drive the suggested price. Primary prices remain context because the official offer excludes fees and taxes. See [the decision policy](docs/METHODOLOGY.md) for calculation examples and assumptions.
 
 ## Validation and evidence
 
-- 32 Python tests cover price/date boundaries, fee floors, exact money calculations, stale or incomparable quotes, blocked decisions, CSV validation, the HTTP service and audit-log immutability.
-- 17 workbook checks cover date changes, empty/invalid inputs, copied formulas, source reconciliation and exported-workbook recalculation.
-- Browser checks exercise date controls, all three inventory cases, an in-flight input change, quote import, decision persistence/export and a 390px mobile layout. [Browser evidence](tests/browser-validation.json)
-- [GitHub Actions](.github/workflows/test.yml) reruns the Python suite and verifies deterministic build outputs. It does not claim native Excel testing.
+- 60 Python tests cover price/date boundaries, fee floors, the perishable floor schedule and its tier boundaries, exact money calculations, stale or incomparable quotes, blocked and below-cost decisions, CSV import edge cases (Excel BOM, non-ASCII digits, formula injection), host/origin checks, the HTTP service and audit-log immutability, plus the buy-side arithmetic, simulator calibration and market-log validation.
+- 15 workbook checks recalculate the delivered formulas in LibreOffice across phase boundaries, blank and typed-text review dates, the last copied row, historical statistics and source fares. [Workbook evidence](tests/workbook-validation.json)
+- 15 browser checks exercise date controls, all four inventory cases, the below-cost acknowledgment, an in-flight input change, quote import, decision persistence/export, a 390px mobile layout, and zero page or console errors. [Browser evidence](tests/browser-validation.json)
+- [GitHub Actions](.github/workflows/test.yml) runs the suite on Python 3.10 and 3.12, checks formatting with Black and verifies that every generated data and report file is reproduced byte-for-byte. It does not claim native Excel testing.
 
-Screenshots show actual app renders or the actual workbook rendered with Artifact Tool. The video is an **automated demonstration**, not a recording of manual development or live trading. [Recording disclosure](docs/recordings/README.md)
+Screenshots show actual app renders or the delivered workbook rendered by LibreOffice. The video is an **automated demonstration**, not a recording of manual development or live trading. [Recording disclosure](docs/recordings/README.md)
 
 ## Project structure
 
@@ -93,11 +109,11 @@ Screenshots show actual app renders or the actual workbook rendered with Artifac
 data/        Attributed public facts, provenance, CSV template, labeled practice cases
 ticketdesk/  Python calendar, review policy, deterministic build and loopback HTTP service
 sql/         Append-only review schema and review_outcomes SQL view
-web/         Responsive local workbench; no frontend dependency or build step
+web/         Responsive local workbench; no build step. Barlow fonts bundled (SIL OFL, web/fonts/OFL.txt)
 reports/     Excel workbook, calendar CSV, commercial memo and build evidence
 tests/       Unit/integration tests and workbook/browser validation evidence
 docs/        Source notes, method, screenshots and recorded walkthrough
-scripts/     Public-source refresh, workbook authoring and browser capture
+scripts/     Public-source refresh, workbook build/verification and browser capture
 ```
 
 ## Portfolio description
@@ -105,7 +121,7 @@ scripts/     Public-source refresh, workbook authoring and browser capture
 **Sports Ticket Pricing & Inventory Analysis — Python, SQL, Excel**
 
 - Built a Calgary sports-ticket pricing workbench using official schedules, published seating-price rules and historical NLL attendance records.
-- Implemented fee-aware pricing guardrails, comparable-quote validation and an auditable inventory-review workflow using explicitly labeled practice holdings.
+- Implemented fee-aware pricing guardrails with a perishable-inventory floor schedule, comparable-quote validation and an auditable inventory-review workflow using explicitly labeled practice holdings.
 - Produced an editable Excel pricing calendar, commercial decision memo and reproducible tests, with source attribution and clear limits on demand and revenue claims.
 
 Independent portfolio project. No team, league or ticket-marketplace affiliation. The MIT licence applies to original code; third-party source materials retain their publishers' rights.

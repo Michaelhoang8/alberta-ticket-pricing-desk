@@ -1,0 +1,10 @@
+-r requirements.txt
+# Formatting check used by CI.
+black>=24.0,<27
+# Workbook build (scripts/build_workbook.py); LibreOffice is needed for its checks.
+openpyxl>=3.1,<4
+# Browser evidence (scripts/capture_workbench.py); then: python -m playwright install chromium
+playwright>=1.45,<2
+# Analysis scripts (scripts/policy_lab.py, scripts/market_log.py).
+numpy>=1.24,<3
+matplotlib>=3.7,<4

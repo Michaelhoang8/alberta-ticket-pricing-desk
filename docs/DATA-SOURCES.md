@@ -33,6 +33,24 @@ The PDF was readable through the web document reader, but a direct automated dow
 
 These nine games are useful for inspecting attendance variation and prior home results. They cannot establish price elasticity, support a reliable opponent-level demand model, or validate revenue uplift. They also omit the 2025-26 season, so they must not be labeled current form.
 
+## 2025–26 season context
+
+`data/raw/season_context.json` adds season-level context for the most recent season: 6–12, 3–6 at home, 11th, missed playoffs; 104,489 total home attendance over nine games (about 11,610 per game) against a 7,985 league average; Saddledome capacity 19,289. These come from secondary sources (Wikipedia's 2026 NLL season page and team/news releases) and are labeled `secondary`. The published table's average (11,650) does not equal its own total divided by nine; the computed figure is used and the discrepancy is recorded. Per-game 2025–26 attendance was not available from an official source and is not modeled.
+
+## Past resale prices and published research
+
+`data/raw/seatdata_final_get_in.json` transcribes the "Final Get-In" values that SeatData's public performer page shows for 23 past Calgary home games (2022–2024), retrieved 1 December 2026. Final get-in is the last recorded cheapest resale listing anywhere in the building. The page does not state the currency, whether fees are included or when the value was observed, so the figures are directional only and are never used as comparables. Regular-season values under $5 or over three times the regular-season median are flagged as likely errors; a test checks that the published summary follows from the rows and that rule. Per-day price history sits behind SeatData's paid account and was not used. No marketplace was scraped.
+
+Sweeting, "Dynamic Pricing Behavior in Perishable Goods Markets: Evidence from Secondary Markets for Major League Baseball Tickets," *Journal of Political Economy* 120(6), 2012, is cited for the finding that resale sellers cut prices 40% or more as an event approaches.
+
+## Market log (real observations)
+
+`data/market-log/observations.csv` holds prices read from public event pages for the 19 December game on 30 November 2026, one page view per site and no automated collection ([routine](../data/market-log/README.md)). Ticketmaster: a box-office checkout for two Endzone Plus seats was opened to read the price breakdown and closed without reserving (face value C$33.60 = C$32 + 5% GST, C$6.00 service fee per ticket, C$4.50 order fee). Ticketmaster offered no resale ticket type for the game. SeatGeek (US site) and StubHub priced the game in US dollars per the pages' own `priceCurrency` field; values were converted at about 1.38 CAD/USD, and because the rates found ranged from 1.35 to 1.41 and were undated, each row records the range. SeatGeek's Canadian site returned a bot check and was not used.
+
+Two discrepancies were noted: Ticketmaster labels section 204 as Endzone Plus, while the team's offer page lists only 205–207 and 217–221 (the engine follows the offer page); and the three sites display different start times for the same game (6, 7 and 9 p.m.), consistent with time-zone display. The official start is 7:00 p.m. Calgary time.
+
+`scripts/market_log.py` estimates later box-office steps as base × 1.05 plus the observed flat fees, since those fees don't scale with price.
+
 ## Inventory and secondary-market boundary
 
 Neither public source supplies row-level owned inventory, purchase cost, recent sell-through, actual transactions, or secondary-market prices. Any included paper inventory, quote examples, or scenario outcomes are demonstration inputs and must retain their scenario labels. Authorized imports can supply those fields later. A primary face-value reference excluding taxes and fees cannot be compared directly with an all-in resale quote without normalizing the basis. Missing fees, stale observations, and unknown inventory remain explicit uncertainties rather than assumed zeroes.

@@ -5,3 +5,5 @@ runtime/
 node_modules/
 .DS_Store
 *.tmp
+# Copies of files shared in Claude conversations; not part of the project.
+Claude outputs/

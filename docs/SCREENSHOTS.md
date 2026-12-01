@@ -1,12 +1,15 @@
 # Screenshots
 
-These are actual captures of the local workbench and renders of the delivered workbook. Inventory screenshots use explicitly labeled practice positions and quotes; they do not show live resale inventory.
+These are actual captures of the local workbench (Chromium via Playwright) and LibreOffice renders of the delivered workbook. Inventory screenshots use explicitly labeled practice positions and quotes; they do not show live resale inventory.
 
 ## Published-price calendar
 ![Price calendar](screenshots/price-calendar.png)
 
 ## Practice inventory review
 ![Pricing review](screenshots/inventory-review.png)
+
+## Game-day salvage: below-cost price with required acknowledgment
+![Game-day salvage](screenshots/game-day-salvage.png)
 
 ## A cost floor that conflicts with the market scenario
 ![Cost floor conflict](screenshots/cost-floor-conflict.png)

@@ -10,10 +10,10 @@ The team's published Endzone Plus price is a different basis: base fare before f
 
 1. Validate the lot, CAD currency, positive integer quantity, prices, UTC dates and a seller-fee-plus-margin rate below 100%.
 2. Stop pricing when the event has started. Validate that the lot belongs to the supplied event.
-3. Exclude duplicate quote IDs and quotes that fail event/section/row matching, available-together quantity, explicit comparability, all-in basis, currency or timestamp checks. Exactly 24 hours old is eligible; older is stale. Future observations are excluded.
+3. Exclude duplicate quote IDs and quotes that fail event/section/row matching, available-together quantity, explicit comparability, all-in basis, currency or timestamp checks. Exactly the tier's age limit is eligible; older is stale (24 hours normally, 6 hours inside the final day). Future observations are excluded.
 4. Calculate the median of qualified **secondary** quotes, rounding an exact half-cent away from zero. Primary observations remain context.
-5. Propose median less C$1, then constrain the proposal to a ±15% band around the current asking price and a minimum contribution floor. Price-band rounding stays inside the permitted interval.
-6. If the constraints conflict, or the secondary median is below the floor, return `MANUAL_REVIEW` with no suggested price. Missing secondary evidence returns `REVIEW_NO_COMPS`.
+5. Propose median less C$1, then constrain the proposal to the change band around the current asking price (+15%; −15%, or −35% inside the final 24 hours) and the time-tiered floor below. Price-band rounding stays inside the permitted interval.
+6. If the constraints conflict, or the secondary median is below the floor, return `MANUAL_REVIEW` with no suggested price. Missing secondary evidence returns `REVIEW_NO_COMPS`. A suggestion below break-even is returned with `below_cost: true` and a loss-mitigation warning.
 7. Present the result and warnings to the analyst. Save only the exact reviewed input snapshot, the analyst's disposition and rationale. Accept is blocked for incomplete/closed/conflicting reviews; holding or escalation remains available.
 
 Quotes are offers, not sales. The rule is a reproducible review aid, not a calibrated price optimizer. A ±15% band and C$1 undercut are explicit demonstration policies, not empirically optimal choices.
@@ -33,6 +33,22 @@ For a practice seat costing C$36 with 10% total deductions and a 5% minimum marg
 
 If both seats sell at that candidate, lot proceeds after assumed deductions are C$92.70 against C$72 acquisition cost: **C$20.70 conditional profit**. This is arithmetic under practice assumptions, not realized revenue.
 
+## Perishable floor schedule (policy-v2)
+
+A ticket is worth nothing once the event starts, and its acquisition cost is spent whether or not it sells. A fixed cost-plus-margin floor would hold out for a margin until the inventory expires, which is the sunk-cost fallacy. The floor therefore steps down by hours remaining:
+
+| Hours to start | Tier | Floor | Max decrease | Quote age limit |
+|---|---|---|---|---|
+| more than 72 | `standard` | cost + margin: `ceil(cost × 10,000 / (10,000 − fee − margin))` | 15% | 24 h |
+| more than 24, up to 72 | `break_even` | cost recovered after deductions: `ceil(cost × 10,000 / (10,000 − fee))` | 15% | 24 h |
+| up to 24 | `salvage` | `salvage_floor_cents` (default 1 cent; set a marketplace minimum here) | 35% | 6 h |
+
+Each threshold belongs to the nearer tier: exactly 72 hours is `break_even`, and exactly 24 hours is `salvage`. Beyond 72 hours a market below the margin floor still escalates: there is time for the market to recover, and a discount then is a commercial choice that needs an owner. Inside the final day, prices move quickly, so quotes must be fresher and the decrease limit is wider; the median-less-C$1 market reference still sets the price, so the floor rarely binds.
+
+The practice "Game-day salvage" lot cost C$42 per ticket and is reviewed six hours before the Colorado game, against comparable quotes of C$34, C$36 and C$39. Under policy-v1 the C$36 median is below the C$49.42 floor and the lot escalates with no price. Under policy-v2 the suggestion is C$35, labeled `below_cost`. If both tickets sell, they recover C$63 after deductions; unsold, they recover nothing. The C$84 cost is gone in both cases.
+
+All three floors are reported (`margin_floor_cents`, `break_even_cents`, `floor_price_cents`) so a reviewer can see which one applied. The 72-hour and 24-hour boundaries, the 35% band and the 6-hour freshness limit are explicit policy choices, not fitted to sell-through data.
+
 ## Scenario uncertainty
 
 The sensitivity view assumes an entire lot either sells or does not sell; unsold tickets have zero salvage value. Acquisition cost is paid in either case:
@@ -43,6 +59,35 @@ expected lot profit = assumed sale probability × quantity × price × (1 − de
 ```
 
 For the C$51.50 example, 75% assumed sale probability gives **−C$2.48** expected lot profit after final-cent rounding. Break-even probability is about **77.67%**. The project does not estimate this probability, or its dependence on price, from public attendance. Sensitivity shows why a positive per-sale margin alone does not establish a profitable inventory purchase.
+
+Lot profit answers the **buying** question. Once a lot is held, its cost is identical under every candidate price and cannot change which price is better, so the sensitivity view also reports the **repricing** objective:
+
+```text
+expected cash recovered = assumed sale probability × quantity × price × (1 − deduction rate)
+```
+
+The two values are rounded independently to the cent, so on an exact half cent they can differ by one cent from a subtraction of the rounded values (C$69.53 recovered at 75% for the C$51.50 example; −C$2.48 profit, not −C$2.47).
+
+## Decision controls
+
+- **Accept is blocked** for closed, conflicting and no-comparable reviews; hold or escalate remains available.
+- **Below-cost acceptance needs an explicit acknowledgment** (`acknowledge_below_cost: true`, a checkbox in the app). The server refuses it otherwise, and the decision log records that it was acknowledged.
+- **The server recomputes every saved review.** A client cannot submit its own result; only inputs are accepted, and the stored result is the server's.
+- **Review time:** practice cases carry a fixed `as_of` for reproducibility. `--clock server` replaces any client time with the server's UTC clock, so a reviewer cannot move a lot into a looser floor tier by changing a timestamp. Each result records `clock`.
+- **Scenario basis:** sensitivity uses the suggested price when one exists, otherwise the current ask, and says which (`sensitivity_price_basis`). It also reports the whole-lot break-even sale probability; above 1 means the lot loses money even if every ticket sells.
+- **Primary context:** for Endzone Plus seats, the review shows the published base fare for the review date (before fees and taxes). It is context only and never sets the price.
+
+## Known limitations and next steps
+
+| Limitation | Why it is this way | What a production version would add |
+|---|---|---|
+| Comparables must match event, section and row exactly | Conservative: row text alone cannot prove equal seat quality, so looser matches would need a quality model | Section-level comparables with a fitted row/view adjustment |
+| Sale probability is an assumption, not an estimate | No sell-through or transaction data is public; published MLB resale research (Sweeting 2012) shows the direction, prices falling 40%+ toward the event, but not this market's rates | Time-to-sale models from logged listings and outcomes |
+| Whole-lot sale assumption | Keeps scenario arithmetic transparent | Split rules and partial-sale scenarios |
+| 72 h / 24 h tiers, ±15% / 35% bands, 6 h freshness, C$1 undercut | Explicit, reviewable policy choices. The [policy lab](../reports/policy-lab.md) simulation suggests that when the market sits below cost, salvage should start earlier (48 h recovered C$34.60 vs C$25.78 at 24 h) and that a cost-based floor protects little once a lot is held | A market-relative floor with the change cap, thresholds tuned by back-testing logged decisions against outcomes |
+| Median of offers, not of sales | Listings are what is observable before a sale | Weight recent completed sales when authorized data exists |
+| Single-user local tool; hashes identify inputs but do not authenticate quotes | Portfolio scope | Authenticated users, role-based approval of below-cost exceptions, signed source records |
+| Calendar `days_to_event` counts Calgary calendar dates; engine `days_to_event` is exact elapsed time | The published price phases change by date, while the floor tiers depend on hours to start | Keep both, named for their basis, if exposed together |
 
 ## Calendar and historical context
 

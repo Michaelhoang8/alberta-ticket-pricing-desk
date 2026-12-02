@@ -135,6 +135,11 @@ def workbench(as_of=SNAPSHOT_DATE):
         item["start_time"] = event.get("start_utc")
         item.update(price_phase(event["local_date"], as_of, price_map))
         home.append(item)
+    standings_path = ROOT / "data/raw/nll_standings_2025_26.json"
+    standings = read_json(standings_path) if standings_path.exists() else None
+    by_team = {t["team"]: t for t in standings["teams"]} if standings else {}
+    for item in home:
+        item["opponent_last_season"] = by_team.get(item["away_team"])
     home.sort(key=lambda e: e["local_date"])
     historical = ROOT / "data/processed/historical_context.json"
     return {
@@ -145,6 +150,12 @@ def workbench(as_of=SNAPSHOT_DATE):
         "primary_prices": prices,
         "historical_context": read_json(historical) if historical.exists() else None,
         "seat_prices": seat_prices(),
+        "opponent_standings": (
+            {k: standings[k] for k in ("season", "source_url", "retrieved", "note")}
+            | {"teams_in_league": len(standings["teams"])}
+            if standings
+            else None
+        ),
         "observed_checkout": observed_checkout(),
         "market_watch": market_watch(),
         "source_url": "https://calgaryroughnecks.com/endzone-plus/",

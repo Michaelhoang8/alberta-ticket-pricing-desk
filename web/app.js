@@ -309,6 +309,11 @@ function arenaMap({
 }
 
 /* Price calendar. */
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"],
+    v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
 function countdownText(days) {
   if (days < 0) return "Game played";
   if (days === 0) return "Game day";
@@ -603,6 +608,11 @@ function renderCalendar() {
   });
   $("#opponent").textContent = `vs ${e.away_team}`;
   $("#venue").textContent = `${e.venue}, ${e.local_time} Calgary time`;
+  const form = e.opponent_last_season,
+    meta = data.opponent_standings;
+  $("#opponent-form").textContent = form
+    ? `${city(e.away_team)} last season (${meta.season.replace("-", "–")}): ${form.wins}–${form.losses}, ${ordinal(form.rank)} of ${meta.teams_in_league}. ${form.postseason}. Demand context, not a price input.`
+    : "";
   $("#countdown").textContent = countdownText(e.days_to_event);
   $("#countdown").className = `countdown ${e.phase}`;
   $("#current-price").innerHTML =

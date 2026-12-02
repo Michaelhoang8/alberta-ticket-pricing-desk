@@ -257,3 +257,27 @@ class RealMarketCaseProvenanceTests(unittest.TestCase):
                     and f"US${price // 100} " in r["notes"]
                 ]
             self.assertEqual(len(match), 1, quote_id)
+
+
+class OpponentStandingsTests(unittest.TestCase):
+    def test_every_home_opponent_has_last_seasons_record(self):
+        from ticketdesk.pipeline import workbench
+
+        data = workbench()
+        self.assertEqual(data["opponent_standings"]["teams_in_league"], 14)
+        for event in data["events"]:
+            form = event["opponent_last_season"]
+            self.assertIsNotNone(form, event["away_team"])
+            self.assertEqual(form["wins"] + form["losses"], 18)
+
+    def test_standings_table_is_consistent(self):
+        import json
+
+        table = json.loads((ROOT / "data/raw/nll_standings_2025_26.json").read_text())["teams"]
+        self.assertEqual([t["rank"] for t in table], list(range(1, 15)))
+        wins = [t["wins"] for t in table]
+        self.assertEqual(wins, sorted(wins, reverse=True))
+        # Every game has a winner and a loser.
+        self.assertEqual(sum(wins), sum(t["losses"] for t in table))
+        calgary = next(t for t in table if t["team"] == "Calgary Roughnecks")
+        self.assertEqual((calgary["wins"], calgary["losses"], calgary["rank"]), (6, 12, 11))

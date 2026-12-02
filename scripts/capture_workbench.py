@@ -88,6 +88,8 @@ def main():
 
                 expect(page.locator("#current-price")).to_contain_text("32")
                 checks.append("Initial official base price CAD32")
+                expect(page.locator("#opponent-form")).to_contain_text("12–6, 2nd of 14")
+                checks.append("Opponent's 2025-26 record is shown as demand context")
                 capture("price-calendar.png")
                 page.locator('[data-map="prices"]').click()
                 expect(page.locator(".price-insight")).to_contain_text("40% less")

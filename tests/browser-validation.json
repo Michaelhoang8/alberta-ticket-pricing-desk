@@ -1,9 +1,10 @@
 {
-  "captured_at_utc": "2026-12-01T22:51:01.129749+00:00",
+  "captured_at_utc": "2026-12-02T01:28:25.775753+00:00",
   "browser": "Chromium 158.0.8127.88 via Playwright",
-  "checks_passed": 20,
+  "checks_passed": 21,
   "checks": [
     "Initial official base price CAD32",
+    "Opponent's 2025-26 record is shown as demand context",
     "Price-by-seat map shows recorded box-office tiers and the row-9 step",
     "Buy-or-pass uses the observed checkout fees and the box-office cap",
     "Market watch lists the logged checks for the selected game, newest first",
@@ -30,15 +31,15 @@
   "screenshots": [
     {
       "file": "price-calendar.png",
-      "sha256": "2d18e5e1988dca80e25a42cb1592f971b8db4f10531aa176a587870795913d02"
+      "sha256": "a6af33d67beb811821b552324c68eb635f04dec31d0ce56995641093ac3269e0"
     },
     {
       "file": "price-by-seat.png",
-      "sha256": "693c4a1cb08deed902a3e6acea1cc6fd6e26652e40e08a236200eea8d62ccd02"
+      "sha256": "6eb963a547a337a33ceee751e06112cfbde0099138d5088250854aef85628204"
     },
     {
       "file": "game-day-pricing.png",
-      "sha256": "76b24e2888cc8c3090c8a28983e98c2264f79d104b5b91581a7558bbff7c78e7"
+      "sha256": "f7942c1768602ada9cf8024c8392330dfae24640fbf4a1705afaeff1cf8132d3"
     },
     {
       "file": "inventory-review.png",
@@ -58,7 +59,7 @@
     },
     {
       "file": "decision-log.png",
-      "sha256": "c724049e7c98b32b5c7f3e6a986e9fcfab83a0a23fc73202b36acd4d1615a6f1"
+      "sha256": "ad27d2cdc147edd007edc3cb49c14754493cfc8279553c0fe0db0b5685da0338"
     },
     {
       "file": "attendance-history.png",
@@ -66,7 +67,7 @@
     },
     {
       "file": "mobile-calendar.png",
-      "sha256": "fdb47ebcf5f9d8c8b9703762559adeb76cea392bc65a109d09029c6c64882b88"
+      "sha256": "e20f012f290d8265cc2ce58a5bfa0a9b01e58d1849c54e3f48ef2bdeab4f8fe2"
     }
   ]
 }

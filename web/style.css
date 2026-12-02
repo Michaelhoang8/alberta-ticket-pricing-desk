@@ -1646,3 +1646,12 @@ footer {
 .case-note:empty {
   display: none;
 }
+
+.opponent-form {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.opponent-form:empty {
+  display: none;
+}

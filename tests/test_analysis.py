@@ -281,3 +281,105 @@ class OpponentStandingsTests(unittest.TestCase):
         self.assertEqual(sum(wins), sum(t["losses"] for t in table))
         calgary = next(t for t in table if t["team"] == "Calgary Roughnecks")
         self.assertEqual((calgary["wins"], calgary["losses"], calgary["rank"]), (6, 12, 11))
+
+
+class MarketLogCommandTests(unittest.TestCase):
+    """`market_log.py add` validates a check before it reaches the log."""
+
+    def setUp(self):
+        import shutil
+
+        self.log = load_script("market_log")
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / "observations.csv"
+        shutil.copyfile(ROOT / "data/market-log/observations.csv", self.path)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def add(self, **kwargs):
+        base = {"event_id": "cgy-20261219-colorado", "source": "StubHub", "path": self.path}
+        return self.log.add_observation(**{**base, **kwargs})
+
+    def test_usd_is_converted_and_the_original_kept(self):
+        row = self.add(
+            section="205", row="10", price="41", currency="USD", fx="1.39", at="2026-12-03 07:35"
+        )
+        self.assertEqual(row["all_in_cents"], "5699")
+        self.assertIn("US$41 converted at 1.39", row["notes"])
+        self.assertEqual(len(self.log.load(self.path)), len(self.log.load()) + 1)
+
+    def test_bad_checks_are_refused_and_the_log_is_untouched(self):
+        before = self.path.read_text(encoding="utf-8")
+        bad = [
+            {"event_id": "cgy-nope", "price": "40", "at": "2026-12-03 07:35"},
+            {"price": "41", "currency": "USD", "at": "2026-12-03 07:35"},
+            {"price": "0", "at": "2026-12-03 07:35"},
+            {"channel": "primary", "price": "41.85", "at": "2026-12-03 07:35"},
+            {"price": "40", "at": "2026-12-20 07:35"},
+            {"none_listed": True, "price": "40", "at": "2026-12-03 07:35"},
+        ]
+        for kwargs in bad:
+            with self.assertRaises(ValueError, msg=kwargs):
+                self.add(**kwargs)
+        self.assertEqual(self.path.read_text(encoding="utf-8"), before)
+
+    def test_the_same_check_cannot_be_logged_twice(self):
+        self.add(section="205", row="10", price="57", at="2026-12-03 07:35")
+        with self.assertRaisesRegex(ValueError, "already logged"):
+            self.add(section="205", row="10", price="57", at="2026-12-03 07:35")
+
+
+class DemandContextTests(unittest.TestCase):
+    def race(self, wins, losses):
+        from ticketdesk.pipeline import playoff_race
+
+        form = {
+            "wins": wins,
+            "losses": losses,
+            "games": 18,
+            "first_game": "Dec 4",
+            "playoff_line_wins": 8,
+            "as_of": "2026-12-02",
+        }
+        return playoff_race(form)["status"]
+
+    def test_playoff_race_against_last_seasons_line(self):
+        self.assertEqual(self.race(0, 0), "not_started")
+        self.assertEqual(self.race(5, 5), "on_pace")  # 9.0 projected wins
+        self.assertEqual(self.race(3, 6), "behind_pace")  # 6.0 projected wins
+        self.assertEqual(self.race(8, 3), "at_line")
+        # 2-13 with 3 left can reach 5 wins at most.
+        self.assertEqual(self.race(2, 13), "eliminated")
+        # 5-10 with 3 left can still reach exactly 8: not eliminated.
+        self.assertNotEqual(self.race(5, 10), "eliminated")
+
+    def test_draws_follow_last_seasons_finish(self):
+        from ticketdesk.pipeline import workbench
+
+        draws = {e["away_team"]: e["draw"] for e in workbench()["events"]}
+        self.assertEqual(draws["Vancouver Warriors"], "stronger")
+        self.assertEqual(draws["San Diego Seals"], "average")
+        # Finalists count as stronger draws whatever their regular-season rank.
+        self.assertEqual(draws["Toronto Rock"], "stronger")
+        self.assertEqual(draws["Halifax Thunderbirds"], "stronger")
+        for weak in ("Las Vegas Desert Dogs", "Rochester Knighthawks", "Oshawa FireWolves"):
+            self.assertEqual(draws[weak], "weaker", weak)
+
+    def test_weaker_draw_warns_but_never_changes_the_price(self):
+        import copy
+        from ticketdesk.pipeline import practice_fixture, workbench
+        from ticketdesk.server import review_with_sensitivity
+
+        events = workbench()["events"]
+        case = copy.deepcopy(practice_fixture(events)["cases"][0])
+        vegas = next(e for e in events if e["away_team"] == "Las Vegas Desert Dogs")
+        base = review_with_sensitivity(case)
+        for item in [case["lot"], *case["quotes"]]:
+            item["event_id"] = vegas["event_id"]
+        case["event"] = {"event_id": vegas["event_id"], "start_time": vegas["start_time"]}
+        weak = review_with_sensitivity(case)
+        self.assertTrue(any(w.startswith("Weaker draw") for w in weak["warnings"]))
+        self.assertFalse(any(w.startswith("Weaker draw") for w in base["warnings"]))
+        self.assertEqual(weak["suggested_price_cents"], base["suggested_price_cents"])
+        self.assertEqual(weak["demand_context"]["draw"], "weaker")

@@ -11,7 +11,7 @@ import re
 import sqlite3
 from urllib.parse import urlparse, parse_qs
 from .calendar import eligible_seat, price_phase, utc_to_venue_date
-from .pipeline import ROOT, SNAPSHOT_DATE, read_json, records, workbench
+from .pipeline import ROOT, SNAPSHOT_DATE, demand_context, read_json, records, workbench
 from .engine import (
     break_even_probability,
     expected_proceeds_cents,
@@ -168,6 +168,18 @@ def review_with_sensitivity(payload, clock="fixed"):
     result = review_lot(lot, payload["quotes"], payload["event"], payload["as_of"])
     result["clock"] = clock
     result["primary_context"] = primary_context(lot, payload["event"], payload["as_of"])
+    context = demand_context(lot["event_id"])
+    result["demand_context"] = context
+    if context and context["draw"] == "weaker":
+        result["warnings"].append(
+            "Weaker draw: the opponent missed last season's playoffs, so expect slower "
+            "sales; review this lot more often."
+        )
+    if context and context["race"] and context["race"]["status"] == "eliminated":
+        result["warnings"].append(
+            "The Roughnecks can no longer reach last season's playoff line; "
+            "late-season demand usually softens."
+        )
     suggested = result["suggested_price_cents"]
     price = suggested or lot["asking_price_cents"]
     result["sensitivity_price_cents"] = price

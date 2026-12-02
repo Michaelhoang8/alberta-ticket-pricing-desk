@@ -1,10 +1,11 @@
 {
-  "captured_at_utc": "2026-12-02T01:28:25.775753+00:00",
+  "captured_at_utc": "2026-12-02T02:40:18.003690+00:00",
   "browser": "Chromium 158.0.8127.88 via Playwright",
-  "checks_passed": 21,
+  "checks_passed": 22,
   "checks": [
     "Initial official base price CAD32",
     "Opponent's 2025-26 record is shown as demand context",
+    "Weaker draws and the playoff race are shown on the calendar",
     "Price-by-seat map shows recorded box-office tiers and the row-9 step",
     "Buy-or-pass uses the observed checkout fees and the box-office cap",
     "Market watch lists the logged checks for the selected game, newest first",
@@ -31,35 +32,35 @@
   "screenshots": [
     {
       "file": "price-calendar.png",
-      "sha256": "a6af33d67beb811821b552324c68eb635f04dec31d0ce56995641093ac3269e0"
+      "sha256": "b3edf652959c462dc662295b02495d62d16f8b2b4e9df8a7625ebce6ff4f054b"
     },
     {
       "file": "price-by-seat.png",
-      "sha256": "6eb963a547a337a33ceee751e06112cfbde0099138d5088250854aef85628204"
+      "sha256": "19829389b38d7074c8d5123efe3acd7225d3ebe54929bc50daa06e2491e9df24"
     },
     {
       "file": "game-day-pricing.png",
-      "sha256": "f7942c1768602ada9cf8024c8392330dfae24640fbf4a1705afaeff1cf8132d3"
+      "sha256": "1ccef268fa22e93189515f497c5f5d1e4db46f79c00088204c40895bbb979fb2"
     },
     {
       "file": "inventory-review.png",
-      "sha256": "f6b771df085b78215581904a40ab6de365e828c70cea69084c2d591acfb86e86"
+      "sha256": "492846c37b9607007e727599949192352a6acf32b75617939e43a37d6a79ce45"
     },
     {
       "file": "game-day-salvage.png",
-      "sha256": "00a3882a894ab78c5562dcdfed4d50bd9c0d2bec43b9cdee4c199d4076ba2ecd"
+      "sha256": "865858e0ec04fe794912844f1fd510915dbde7daaceb949ff92d40acafedf02f"
     },
     {
       "file": "cost-floor-conflict.png",
-      "sha256": "c91de0574ec9b16c7e509cc570c63d18f45f8179a8390de1b134a3cd416a0f5f"
+      "sha256": "9a65d24f360da0a1325280b05accd229431754177e3828e66440525d84054ff2"
     },
     {
       "file": "real-market-check.png",
-      "sha256": "960ad5b722647a2f36d7cdc54529a2fa7172258e0acd270bfd22d8bed6f7e796"
+      "sha256": "4a70911bf92fddda8967b9348272bf129f7ba197bf6e56925bb81690e67bc543"
     },
     {
       "file": "decision-log.png",
-      "sha256": "ad27d2cdc147edd007edc3cb49c14754493cfc8279553c0fe0db0b5685da0338"
+      "sha256": "ae8053653d92dff5381dedb8bc1c46ad599843e6c23e02182c378badd22d1825"
     },
     {
       "file": "attendance-history.png",
@@ -67,7 +68,7 @@
     },
     {
       "file": "mobile-calendar.png",
-      "sha256": "e20f012f290d8265cc2ce58a5bfa0a9b01e58d1849c54e3f48ef2bdeab4f8fe2"
+      "sha256": "c07ab7baa8f4fa92df5a86363f4abec611feed071e05f23bb9c83b2fc8011ed4"
     }
   ]
 }

@@ -25,4 +25,22 @@ For the next home games (start with `cgy-20261219-colorado` and `cgy-20270102-ha
 | listings_in_section | 6 | optional |
 | notes | "promo night", "only 2 listings" | anything unusual |
 
+## Logging a check
+
+Use the command rather than editing the CSV. It checks the event exists and hasn't started, that prices are sensible, that a USD price comes with the rate you converted at (the original is kept in the note), that a box-office check includes its base price, and that the same check isn't logged twice. If anything is wrong, nothing is written.
+
+```sh
+# Cheapest Endzone Plus resale on StubHub, shown in US dollars
+python scripts/market_log.py add --event cgy-20261219-colorado --source StubHub \
+    --section 205 --row 10 --price 41 --currency USD --fx 1.39 --listings 337
+
+# No resale listed on Ticketmaster
+python scripts/market_log.py add --event cgy-20261219-colorado --source "Ticketmaster resale" \
+    --section "205-207 and 217-221" --none
+
+# Box office, from a checkout opened and closed without buying
+python scripts/market_log.py add --event cgy-20261219-colorado --channel primary \
+    --source Ticketmaster --section 205 --row 9 --price 41.85 --base 32 --listings 54
+```
+
 Chart it with `python scripts/market_log.py`.

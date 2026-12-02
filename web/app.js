@@ -309,6 +309,10 @@ function arenaMap({
 }
 
 /* Price calendar. */
+const DRAW_NOTE = {
+  weaker: " Weaker draw: expect slower sales and review lots more often.",
+  stronger: " Stronger draw.",
+};
 function ordinal(n) {
   const s = ["th", "st", "nd", "rd"],
     v = n % 100;
@@ -611,7 +615,10 @@ function renderCalendar() {
   const form = e.opponent_last_season,
     meta = data.opponent_standings;
   $("#opponent-form").textContent = form
-    ? `${city(e.away_team)} last season (${meta.season.replace("-", "–")}): ${form.wins}–${form.losses}, ${ordinal(form.rank)} of ${meta.teams_in_league}. ${form.postseason}. Demand context, not a price input.`
+    ? `${city(e.away_team)} last season (${meta.season.replace("-", "–")}): ${form.wins}–${form.losses}, ${ordinal(form.rank)} of ${meta.teams_in_league}. ${form.postseason}.${DRAW_NOTE[e.draw] || ""} Demand context, not a price input.`
+    : "";
+  $("#race").textContent = data.playoff_race
+    ? `Roughnecks ${data.playoff_race.season.replace("-", "–")}: ${data.playoff_race.text}`
     : "";
   $("#countdown").textContent = countdownText(e.days_to_event);
   $("#countdown").className = `countdown ${e.phase}`;
@@ -847,7 +854,10 @@ async function runReview() {
     `<div class="result-price">${r.suggested_price_cents == null ? "Analyst review required" : `${cad(r.suggested_price_cents)} <span class="basis">per ticket</span>`}</div></div>` +
     `<div class="result-floor"><span>${esc(FLOOR_LABELS[r.floor_tier] || "Price floor")}</span><strong>${cad(r.floor_price_cents)}</strong>${r.below_cost ? '<span class="below-cost">Below cost: loss mitigation</span>' : ""}</div></div>` +
     priceRail(r, c.quotes) +
-    `<ul class="result-reasons">${[...r.reasons, ...r.warnings].map((reason) => `<li>${esc(reason)}</li>`).join("")}</ul>`;
+    `<ul class="result-reasons">${[...r.reasons, ...r.warnings].map((reason) => `<li>${esc(reason)}</li>`).join("")}</ul>` +
+    (r.demand_context
+      ? `<p class="demand-line"><b>Demand context.</b> ${esc(r.demand_context.opponent_line)}${r.demand_context.race ? ` Roughnecks: ${esc(r.demand_context.race.text)}` : ""} Shown for judgment; it doesn't change the price.</p>`
+      : "");
   const included = new Set(r.included_quote_ids);
   $("#quotes").innerHTML = c.quotes.length
     ? c.quotes

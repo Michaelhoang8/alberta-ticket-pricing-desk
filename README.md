@@ -17,7 +17,7 @@ Each one comes from real public prices or a simulation that runs the shipped pri
 
 ## Review the project
 
-- **[Excel review workbook](reports/ticket-pricing-review.xlsx)** — change the review date to recalculate pricing phases and deadlines; inspect historical attendance and attributed source inputs.
+- **[Excel review workbook](reports/ticket-pricing-review.xlsx)** — change the review date to recalculate pricing phases and deadlines; a pricing-review sheet runs the repricing rules as live formulas against a competitor-quote tracker (edit a cost, ask or quote and it reprices); historical attendance and attributed source inputs.
 - **[Recorded walkthrough](docs/recordings/walkthrough.mp4)** — actual automated browser interaction with the local app.
 - **[Commercial review memo](reports/commercial-review.md)** — findings, pricing decisions and information needed before taking action.
 - **[Policy lab](reports/policy-lab.md)** — is an advance seat a buy, and what each repricing policy recovers in a simulation that runs the shipped engine.
@@ -37,7 +37,7 @@ Each one comes from real public prices or a simulation that runs the shipped pri
 | Flag difficult inventory | Age and event-proximity warnings; no-comparable and below-floor cases require review; below-cost game-day suggestions are labeled loss mitigation |
 | Explain the financial trade-off | Expected lot profit at explicit sale-probability assumptions; no fitted elasticity or claimed revenue uplift |
 | Preserve accountability | Append-only SQLite decision log containing reviewed inputs, rationale, policy version and an input SHA-256; CSV export |
-| Understand sports context | Nine official 2024–25 home results and attendances, labeled 2025–26 season context (6–12, missed playoffs, ~11,610 average at home, ~60% of capacity), and each opponent's 2025–26 record and playoff result on the calendar as demand context |
+| Understand sports context | Nine official 2024–25 home results and attendances, labeled 2025–26 season context (6–12, missed playoffs, ~11,610 average at home, ~60% of capacity), each opponent's 2025–26 record with a stronger/weaker draw label, and the Roughnecks' playoff race against last season's 8-win line. Reviews of weaker-draw lots carry an alert; none of this changes a price |
 | Advise the buying team | Buy-or-pass panel per game using an observed checkout (C$41.85 all-in per ticket): advance Endzone Plus seats need 94.5% sell-through at the box office's own game-day price, and 81.6% even at today's C$57 resale asks |
 | Review policy outcomes | Simulator comparing hold, v1, v2, a v3 candidate (follow a market that stays below the floor for 48 hours) and no-floor policies across market scenarios and floor cutoffs |
 
@@ -108,9 +108,9 @@ The review rejects observations over 24 hours old (6 hours on game day) or dated
 
 ## Validation and evidence
 
-- 70 Python tests cover price/date boundaries, fee floors, the perishable floor schedule and its tier boundaries, exact money calculations, stale or incomparable quotes, blocked and below-cost decisions, CSV import edge cases (Excel BOM, non-ASCII digits, formula injection), host/origin checks, the HTTP service and audit-log immutability, plus the buy-side arithmetic, simulator calibration, market-log and seat-price validation, the stress grid, the v3 persistence rule and the provenance of the real-market quotes.
-- 15 workbook checks recalculate the delivered formulas in LibreOffice across phase boundaries, blank and typed-text review dates, the last copied row, historical statistics and source fares. [Workbook evidence](tests/workbook-validation.json)
-- 21 browser checks exercise date controls, opponent context, the real market check, the price-by-seat map, the buy-or-pass panel, market watch, the market-moves grid, all four inventory cases, the below-cost acknowledgment, an in-flight input change, quote import, decision persistence/export, a 390px mobile layout, and zero page or console errors. [Browser evidence](tests/browser-validation.json)
+- 76 Python tests cover price/date boundaries, fee floors, the perishable floor schedule and its tier boundaries, exact money calculations, stale or incomparable quotes, blocked and below-cost decisions, CSV import edge cases (Excel BOM, non-ASCII digits, formula injection), host/origin checks, the HTTP service and audit-log immutability, plus the buy-side arithmetic, simulator calibration, market-log and seat-price validation, the stress grid, the v3 persistence rule the provenance of the real-market quotes, the market-log command, draw labels and the playoff-race arithmetic.
+- 25 workbook checks recalculate the delivered formulas in LibreOffice across phase boundaries, blank and typed-text review dates, the last copied row, historical statistics and source fares, and confirm the pricing-review sheet reaches the engine's action, suggested price and floor for every lot and counts exactly the quotes the engine counts. [Workbook evidence](tests/workbook-validation.json)
+- 22 browser checks exercise date controls, opponent context and the playoff race, demand context in reviews, the real market check, the price-by-seat map, the buy-or-pass panel, market watch, the market-moves grid, all four inventory cases, the below-cost acknowledgment, an in-flight input change, quote import, decision persistence/export, a 390px mobile layout, and zero page or console errors. [Browser evidence](tests/browser-validation.json)
 - [GitHub Actions](.github/workflows/test.yml) runs the suite on Python 3.10 and 3.12, checks formatting with Black and verifies that every generated data and report file is reproduced byte-for-byte. It does not claim native Excel testing.
 
 Screenshots show actual app renders or the delivered workbook rendered by LibreOffice. The video is an **automated demonstration**, not a recording of manual development or live trading. [Recording disclosure](docs/recordings/README.md)

@@ -33,7 +33,8 @@
         "wins": 12,
         "losses": 6,
         "postseason": "Made the playoffs"
-      }
+      },
+      "draw": "stronger"
     },
     {
       "event_id": "cgy-20270102-halifax",
@@ -66,7 +67,8 @@
         "wins": 8,
         "losses": 10,
         "postseason": "Lost the NLL Final to Toronto"
-      }
+      },
+      "draw": "stronger"
     },
     {
       "event_id": "cgy-20270123-saskatchewan",
@@ -99,7 +101,8 @@
         "wins": 12,
         "losses": 6,
         "postseason": "Made the playoffs"
-      }
+      },
+      "draw": "stronger"
     },
     {
       "event_id": "cgy-20270213-toronto",
@@ -132,7 +135,8 @@
         "wins": 11,
         "losses": 7,
         "postseason": "Won the NLL Final over Halifax"
-      }
+      },
+      "draw": "stronger"
     },
     {
       "event_id": "cgy-20270220-oshawa",
@@ -165,7 +169,8 @@
         "wins": 6,
         "losses": 12,
         "postseason": "Missed the playoffs"
-      }
+      },
+      "draw": "weaker"
     },
     {
       "event_id": "cgy-20270306-rochester",
@@ -198,7 +203,8 @@
         "wins": 6,
         "losses": 12,
         "postseason": "Missed the playoffs"
-      }
+      },
+      "draw": "weaker"
     },
     {
       "event_id": "cgy-20270313-las-vegas",
@@ -231,7 +237,8 @@
         "wins": 8,
         "losses": 10,
         "postseason": "Missed the playoffs"
-      }
+      },
+      "draw": "weaker"
     },
     {
       "event_id": "cgy-20270403-vancouver",
@@ -264,7 +271,8 @@
         "wins": 13,
         "losses": 5,
         "postseason": "Top seed"
-      }
+      },
+      "draw": "stronger"
     },
     {
       "event_id": "cgy-20270417-san-diego",
@@ -297,7 +305,8 @@
         "wins": 8,
         "losses": 10,
         "postseason": "Made the playoffs"
-      }
+      },
+      "draw": "average"
     }
   ],
   "all_events_count": 18,
@@ -1054,6 +1063,20 @@
       "price_basis": "all-in incl. fees"
     }
   ],
+  "playoff_race": {
+    "status": "not_started",
+    "text": "Season not started; first game Dec 4 at Halifax.",
+    "games_left": 18,
+    "as_of": "2026-12-02",
+    "season": "2026-27",
+    "wins": 0,
+    "losses": 0,
+    "games": 18,
+    "first_game": "Dec 4 at Halifax",
+    "source": "Record entered by hand from nll.com after each game; schedule from data/processed/events.json.",
+    "playoff_line_wins": 8,
+    "playoff_line_note": "In 2025-26 Halifax made the playoffs at 8-10 as the 8th seed, while Las Vegas and Ottawa missed at 8-10 on tiebreakers."
+  },
   "opponent_standings": {
     "season": "2025-26",
     "source_url": "https://en.wikipedia.org/wiki/2026_NLL_season",

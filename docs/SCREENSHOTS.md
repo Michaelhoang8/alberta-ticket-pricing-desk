@@ -32,6 +32,12 @@ These are actual captures of the local workbench (Chromium via Playwright) and L
 ## Editable Excel price calendar
 ![Workbook calendar](screenshots/workbook-calendar.png)
 
+## Workbook pricing review: the repricing rules as live formulas
+![Workbook pricing review](screenshots/workbook-pricing-review.png)
+
+## Workbook competitor quotes: which quotes count, and why not
+![Workbook competitor quotes](screenshots/workbook-competitor-quotes.png)
+
 ## Historical workbook view
 ![Workbook history](screenshots/workbook-history.png)
 

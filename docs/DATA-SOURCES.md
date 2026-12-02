@@ -41,6 +41,8 @@ These nine games are useful for inspecting attendance variation and prior home r
 
 `data/raw/nll_standings_2025_26.json` holds the final 2025–26 regular-season standings for all 14 NLL teams (wins, losses, rank and postseason result), transcribed from the [2026 NLL season](https://en.wikipedia.org/wiki/2026_NLL_season) page on 2 December 2026. Vancouver was the top seed at 13–5; Toronto won the title over Halifax; Calgary finished 11th at 6–12. Teams level on record are ranked in the source's order. The calendar shows each home opponent's line as demand context. It is not a pricing input: in this building, attendance moved more with promotions than with form, and the box office's own prices cap resale.
 
+`data/raw/roughnecks_form_2026_27.json` holds the Roughnecks' current-season record, entered by hand from nll.com after each game (0–0 on 2 December; the first game is 4 December at Halifax), with last season's playoff line of 8 wins.
+
 ## Past resale prices and published research
 
 `data/raw/seatdata_final_get_in.json` transcribes the "Final Get-In" values that SeatData's public performer page shows for 23 past Calgary home games (2022–2024), retrieved 1 December 2026. Final get-in is the last recorded cheapest resale listing anywhere in the building. The page does not state the currency, whether fees are included or when the value was observed, so the figures are directional only and are never used as comparables. Regular-season values under $5 or over three times the regular-season median are flagged as likely errors; a test checks that the published summary follows from the rows and that rule. Per-day price history sits behind SeatData's paid account and was not used. No marketplace was scraped.

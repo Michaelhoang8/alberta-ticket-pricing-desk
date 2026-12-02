@@ -121,6 +121,72 @@ def market_watch(path=ROOT / "data/market-log/observations.csv"):
     return sorted(rows, key=lambda r: r["observed_at_local"], reverse=True)
 
 
+def playoff_race(form):
+    """Where the Roughnecks stand against last season's playoff line (8 wins).
+
+    A stated benchmark, not a forecast: the line moves every season.
+    """
+    if not form:
+        return None
+    played = form["wins"] + form["losses"]
+    left = form["games"] - played
+    line = form["playoff_line_wins"]
+    record = f"{form['wins']}–{form['losses']}"
+    if played == 0:
+        status, text = "not_started", f"Season not started; first game {form['first_game']}."
+    elif form["wins"] + left < line:
+        status = "eliminated"
+        text = f"{record}: can no longer reach {line} wins, last season's playoff line."
+    elif form["wins"] >= line:
+        status, text = "at_line", f"{record}: already at last season's playoff line of {line} wins."
+    else:
+        pace = form["wins"] / played * form["games"]
+        status = "on_pace" if pace >= line else "behind_pace"
+        text = (
+            f"{record}: on pace for {pace:.1f} wins against last season's playoff line of {line}."
+        )
+    return {"status": status, "text": text, "games_left": left, "as_of": form["as_of"], **form}
+
+
+def _ordinal(n):
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def _read_optional(path):
+    path = ROOT / path
+    return read_json(path) if path.exists() else None
+
+
+def demand_context(event_id):
+    """Opponent strength and the playoff race for one home game: context, not a price."""
+    events = records(read_json(ROOT / "data/processed/events.json"), "events")
+    event = next((e for e in events if e["event_id"] == event_id), None)
+    standings = _read_optional("data/raw/nll_standings_2025_26.json")
+    race = playoff_race(_read_optional("data/raw/roughnecks_form_2026_27.json"))
+    if not event or not standings:
+        return None
+    teams = {t["team"]: t for t in standings["teams"]}
+    opponent = teams.get(event["away_team"])
+    if not opponent:
+        return None
+    made = opponent["postseason"] != "Missed the playoffs"
+    # Stronger: a top-four regular season or a place in the final (Toronto won the 2026
+    # title from sixth). Weaker: missed the playoffs. A stated rule, not an estimate.
+    finalist = "NLL Final" in opponent["postseason"]
+    if not made:
+        draw = "weaker"
+    elif opponent["rank"] <= 4 or finalist:
+        draw = "stronger"
+    else:
+        draw = "average"
+    line = (
+        f"{event['away_team']}: {opponent['wins']}–{opponent['losses']} last season, "
+        f"{_ordinal(opponent['rank'])} of {len(teams)}. {opponent['postseason']}."
+    )
+    return {"opponent": opponent, "draw": draw, "opponent_line": line, "race": race}
+
+
 def workbench(as_of=SNAPSHOT_DATE):
     events = records(read_json(ROOT / "data/processed/events.json"), "events")
     prices = records(read_json(ROOT / "data/processed/primary_prices.json"), "prices")
@@ -140,6 +206,8 @@ def workbench(as_of=SNAPSHOT_DATE):
     by_team = {t["team"]: t for t in standings["teams"]} if standings else {}
     for item in home:
         item["opponent_last_season"] = by_team.get(item["away_team"])
+        context = demand_context(item["event_id"])
+        item["draw"] = context["draw"] if context else None
     home.sort(key=lambda e: e["local_date"])
     historical = ROOT / "data/processed/historical_context.json"
     return {
@@ -150,6 +218,7 @@ def workbench(as_of=SNAPSHOT_DATE):
         "primary_prices": prices,
         "historical_context": read_json(historical) if historical.exists() else None,
         "seat_prices": seat_prices(),
+        "playoff_race": playoff_race(_read_optional("data/raw/roughnecks_form_2026_27.json")),
         "opponent_standings": (
             {k: standings[k] for k in ("season", "source_url", "retrieved", "note")}
             | {"teams_in_league": len(standings["teams"])}

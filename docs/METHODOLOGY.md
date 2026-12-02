@@ -76,6 +76,14 @@ The review page's "If the market moves" grid calls `/api/stress`, which re-runs 
 
 The calendar's buy-or-pass panel prices an advance Endzone Plus purchase for the selected game: cost is the box-office base × 1.05 GST plus the flat fees from a real checkout (C$8.25 a ticket: C$6 service fee and half the C$4.50 order fee). The default resale price is the cap, the box office's own game-day all-in price (C$49.20), since buyers can pay that at the box office while it has seats. Break-even sell-through = cost ÷ (resale × (1 − deductions)); unsold tickets are worth nothing.
 
+## Demand context: opponent strength and the playoff race
+
+Each review shows the opponent's 2025–26 record and finish and the Roughnecks' current record against last season's playoff line (8 wins made it; two 8–10 teams missed on tiebreakers). An opponent that made the final or finished top four is a stronger draw; one that missed the playoffs is a weaker draw, and its lots get a warning to expect slower sales and review more often. If the Roughnecks can no longer reach the line, reviews warn that late-season demand usually softens. These are stated rules for where to look harder, not demand estimates, and they never change a suggested price: with this many unsold seats, the box office's own prices cap resale more than form does. Playoff seeding is not modeled; the season starts on 4 December and there is no standings history to seed from yet.
+
+## Excel pricing review
+
+The workbook's "Pricing review" and "Competitor quotes" sheets restate policy-v2 as formulas: quote qualification (event, section, row, seats, CAD, freshness, comparability), the floor for the time left, the 15% (35% on game day) change limits, the median less C$1 target and the resulting action. `scripts/build_workbook.py` recalculates them in LibreOffice and checks every lot's action, suggested price and floor, and every quote's inclusion, against `review_lot`.
+
 ## Decision controls
 
 - **Accept is blocked** for closed, conflicting and no-comparable reviews; hold or escalate remains available.

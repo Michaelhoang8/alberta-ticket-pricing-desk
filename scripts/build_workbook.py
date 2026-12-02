@@ -101,9 +101,17 @@ def build(review_date=DEFAULT_REVIEW_DATE, path=OUTPUT):
     wb = Workbook()
     calendar = wb.active
     calendar.title = "Price calendar"
+    review = wb.create_sheet("Pricing review")
+    quotes = wb.create_sheet("Competitor quotes")
     historical = wb.create_sheet("Historical context")
     source = wb.create_sheet("Published sources")
-    for sheet, colour in ((calendar, ACCENT), (historical, "4C6276"), (source, "8B9AA7")):
+    for sheet, colour in (
+        (calendar, ACCENT),
+        (review, BLUE),
+        (quotes, "2E7D5B"),
+        (historical, "4C6276"),
+        (source, "8B9AA7"),
+    ):
         sheet.sheet_view.showGridLines = False
         sheet.sheet_properties.tabColor = colour
         sheet.page_setup.orientation = "landscape"
@@ -339,11 +347,241 @@ def build(review_date=DEFAULT_REVIEW_DATE, path=OUTPUT):
     chart.width, chart.height = 16, 6.6
     historical.add_chart(chart, "D6")
 
+    pricing_sheets(review, quotes)
+
     # Excel recalculates on open; values are never stale cached numbers.
     wb.calculation = CalcProperties(fullCalcOnLoad=True)
     path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)
     return home, history
+
+
+REVIEW_FIRST = 8  # first lot row on "Pricing review"
+QUOTE_FIRST = 8  # first quote row on "Competitor quotes"
+STAMP = "dd mmm yyyy hh:mm"
+
+
+def utc(text):
+    return datetime.fromisoformat(text.replace("Z", "+00:00")).replace(tzinfo=None)
+
+
+def pricing_sheets(review, quotes):
+    """The pricing policy as live formulas: edit a cost, ask or quote and it reprices.
+
+    Mirrors ticketdesk.engine.review_lot (policy-v2); verify() checks every lot and
+    quote against the engine after a LibreOffice recalculation.
+    """
+    cases = load("data/scenarios/practice.json")["cases"]
+    title(
+        review,
+        "Pricing review",
+        "Practice lots priced by the shipped rules: median qualifying competitor quote less C$1, "
+        "within 15% a review (35% on game day), never below the floor for the time left. "
+        "Yellow cells are inputs.",
+        24,
+    )
+    title(
+        quotes,
+        "Competitor quotes",
+        "Every comparison quote for every lot. A quote counts only if it matches the lot's "
+        "event, section and row, has enough seats together, is in CAD, is fresh and is "
+        "marked comparable.",
+        14,
+    )
+    labels = [
+        "Lot",
+        "Case",
+        "Event",
+        "Section",
+        "Row",
+        "Seats",
+        "Cost (C$)",
+        "Ask now (C$)",
+        "Seller deductions (%)",
+        "Minimum margin (%)",
+        "Review time (UTC)",
+        "Game start (UTC)",
+        "Hours to game",
+        "Floor tier",
+        "Max quote age (h)",
+        "Floor (C$)",
+        "Lowest allowed (C$)",
+        "Highest allowed (C$)",
+        "Qualifying quotes",
+        "Median quote (C$)",
+        "Target (C$)",
+        "Suggested (C$)",
+        "Action",
+        "Below cost?",
+        "Break-even (C$)",
+    ]
+    header(review, REVIEW_FIRST - 1, labels)
+    header(
+        quotes,
+        QUOTE_FIRST - 1,
+        [
+            "Lot",
+            "Quote",
+            "Source",
+            "Event",
+            "Section",
+            "Row",
+            "Seats",
+            "Currency",
+            "All-in price",
+            "Observed (UTC)",
+            "Marked comparable",
+            "Counts?",
+            "Why not",
+            "Price if counted (C$)",
+        ],
+    )
+    q = QUOTE_FIRST
+    for index, case in enumerate(cases):
+        r = REVIEW_FIRST + index
+        lot, event = case["lot"], case["event"]
+        values = [
+            lot["lot_id"],
+            case["label"],
+            lot["event_id"],
+            lot["section"],
+            lot["row"],
+            lot["quantity"],
+            lot["unit_cost_cents"] / 100,
+            lot["asking_price_cents"] / 100,
+            lot["seller_fee_bps"] / 100,
+            lot["floor_margin_bps"] / 100,
+            utc(case["as_of"]),
+            utc(event["start_time"]),
+        ]
+        for col, value in enumerate(values, 1):
+            review.cell(r, col, value).font = font()
+        cost, ask, fee, margin = (
+            f"ROUND(G{r}*100,0)",
+            f"ROUND(H{r}*100,0)",
+            f"I{r}*100",
+            f"J{r}*100",
+        )
+        formulas = {
+            13: f"=(L{r}-K{r})*24",
+            14: f'=IF(M{r}<=0,"Closed",IF(M{r}>72,"Standard",IF(M{r}>24,"Break-even","Salvage")))',
+            15: f'=IF(N{r}="Salvage",6,24)',
+            16: (
+                f'=IF(N{r}="Closed","",IF(N{r}="Standard",'
+                f"MAX(1,ROUNDUP(ROUND({cost}*10000/(10000-{fee}-{margin}),6),0)),"
+                f'IF(N{r}="Break-even",Y{r}*100,1))/100)'
+            ),
+            17: f'=MAX(1,ROUNDUP(ROUND({ask}*(10000-IF(N{r}="Salvage",3500,1500))/10000,6),0))/100',
+            18: f"=ROUNDDOWN(ROUND({ask}*11500/10000,6),0)/100",
+            25: f"=MAX(1,ROUNDUP(ROUND({cost}*10000/(10000-{fee}),6),0))/100",
+        }
+        first = q
+        for quote in case["quotes"]:
+            row = [
+                lot["lot_id"],
+                quote["quote_id"],
+                quote.get("source", "Practice quote"),
+                quote["event_id"],
+                quote["section"],
+                quote["row"],
+                quote["quantity"],
+                quote["currency"],
+                quote["price_cents"] / 100,
+                utc(quote["observed_at"]),
+                "Yes" if quote.get("comparable") is True else "No",
+            ]
+            for col, value in enumerate(row, 1):
+                quotes.cell(q, col, value).font = font()
+            L = f"'Pricing review'!"
+            age = f"(({L}$K${r}-J{q})*24)"
+            # Column O holds the raw reason list; M trims the trailing separator.
+            quotes.cell(q, 15).value = (
+                f'=IF(D{q}<>{L}$C${r},"different event; ","")'
+                f'&IF(E{q}<>{L}$D${r},"different section; ","")'
+                f'&IF(F{q}<>{L}$E${r},"different row; ","")'
+                f'&IF(K{q}<>"Yes","not marked comparable; ","")'
+                f'&IF(H{q}<>"CAD","not in CAD; ","")'
+                f'&IF(G{q}<{L}$F${r},"not enough seats together; ","")'
+                f'&IF({age}<0,"observed after the review; ",'
+                f'IF({age}>{L}$O${r},"over "&{L}$O${r}&" h old; ",""))'
+            )
+            quotes.cell(q, 13).value = f'=IF(O{q}="","",LEFT(O{q},LEN(O{q})-2))'
+            quotes.cell(q, 12).value = f'=IF(O{q}="","Yes","No")'
+            quotes.cell(q, 14).value = f'=IF(L{q}="Yes",I{q},"")'
+            q += 1
+        if q > first:
+            span = f"'Competitor quotes'!N{first}:N{q - 1}"
+            formulas[19] = f"=COUNT({span})"
+            formulas[20] = f'=IF(S{r}=0,"",MEDIAN({span}))'
+        else:
+            formulas[19] = 0
+            formulas[20] = '=""'
+        formulas[21] = f'=IF(S{r}=0,"",MAX(1,ROUND(ROUND(T{r}*100,4)-100,0))/100)'
+        blocked = f'OR(N{r}="Closed",P{r}>R{r},S{r}=0,T{r}<P{r})'
+        formulas[22] = f'=IF({blocked},"",MIN(R{r},MAX(P{r},Q{r},U{r})))'
+        formulas[23] = (
+            f'=IF(N{r}="Closed","Do not price",IF(P{r}>R{r},"Escalate: floor above the 15% rise limit",'
+            f'IF(S{r}=0,"Collect comparables",IF(T{r}<P{r},"Escalate: market below floor",'
+            f'IF(V{r}=H{r},"Hold",IF(V{r}>H{r},"Raise","Lower"))))))'
+        )
+        formulas[24] = f'=IF(V{r}="","",IF(V{r}<Y{r},"Yes: loss mitigation","No"))'
+        for col, value in formulas.items():
+            review.cell(r, col, value).font = font(bold=col in (22, 23))
+        for col in (7, 8, 16, 17, 18, 20, 21, 22, 25):
+            review.cell(r, col).number_format = MONEY
+        for col in (11, 12):
+            review.cell(r, col).number_format = STAMP
+        review.cell(r, 13).number_format = "0.0"
+        for col in (7, 8, 9, 10, 11):
+            review.cell(r, col).fill = PatternFill("solid", fgColor=INPUT)
+    last_lot = REVIEW_FIRST + len(cases) - 1
+    for row in range(QUOTE_FIRST, q):
+        quotes.cell(row, 9).number_format = "0.00"
+        quotes.cell(row, 10).number_format = STAMP
+        quotes.cell(row, 14).number_format = MONEY
+        for col in (9, 10, 11):
+            quotes.cell(row, col).fill = PatternFill("solid", fgColor=INPUT)
+    quotes.column_dimensions["O"].hidden = True
+    review.freeze_panes = review.cell(REVIEW_FIRST, 2)
+    quotes.freeze_panes = quotes.cell(QUOTE_FIRST, 3)
+    widths(review, {"A": 11, "B": 22, "C": 22, "K": 17, "L": 17, "N": 11, "W": 34, "X": 18})
+    for col in "DEFGHIJMOPQRSTUVY":
+        review.column_dimensions[col].width = 12
+    widths(
+        quotes,
+        {
+            "A": 11,
+            "B": 19,
+            "C": 17,
+            "D": 22,
+            "H": 10,
+            "I": 9,
+            "J": 19,
+            "K": 12,
+            "L": 9,
+            "M": 30,
+            "N": 13,
+        },
+    )
+    notes(
+        review,
+        last_lot + 2,
+        [
+            "Floor: cost plus margin over 72 hours out, break-even from 72 to 24 hours, then a "
+            "C$0.01 salvage minimum. Floors round up, the 15% rise limit rounds down.",
+            "Lots and costs are practice positions. Quotes are invented except PAPER-005's, "
+            "which are resale listings read by hand from StubHub and SeatGeek (market log).",
+            "Mirrors the app's engine (policy-v2); the build checks every lot against it.",
+        ],
+    )
+    notes(
+        quotes,
+        q + 1,
+        [
+            "USD prices are kept as seen and never converted: the rules count CAD quotes only.",
+            "Freshness is measured at the lot's review time: 24 hours, or 6 hours inside the final day.",
+        ],
+    )
 
 
 def soffice():
@@ -370,6 +608,51 @@ def recalculated(path, workdir):
         timeout=120,
     )
     return load_workbook(out / path.name, data_only=True)
+
+
+ACTIONS = {
+    "Lower": "LOWER",
+    "Raise": "RAISE",
+    "Hold": "HOLD",
+    "Collect comparables": "COLLECT_COMPARABLES",
+    "Do not price": "DO_NOT_PRICE",
+}
+
+
+def verify_pricing(wb, check):
+    """The workbook's formulas must reach the same decision as the app's engine."""
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    from ticketdesk.engine import review_lot
+
+    review, quotes = wb["Pricing review"], wb["Competitor quotes"]
+    counted = {
+        quotes.cell(row, 2).value: quotes.cell(row, 12).value == "Yes"
+        for row in range(QUOTE_FIRST, quotes.max_row + 1)
+        if quotes.cell(row, 2).value and quotes.cell(row, 12).value in ("Yes", "No")
+    }
+    for index, case in enumerate(load("data/scenarios/practice.json")["cases"]):
+        r = REVIEW_FIRST + index
+        result = review_lot(case["lot"], case["quotes"], case["event"], case["as_of"])
+        action = review.cell(r, 23).value
+        suggested = review.cell(r, 22).value
+        check(
+            f"{case['lot']['lot_id']} matches the engine",
+            [
+                ACTIONS.get(
+                    action, "REVIEW_FLOOR" if str(action).startswith("Escalate") else action
+                ),
+                None if suggested in (None, "") else round(suggested * 100),
+                round(review.cell(r, 16).value * 100),
+            ],
+            [result["action"], result["suggested_price_cents"], result["floor_price_cents"]],
+        )
+        check(
+            f"{case['lot']['lot_id']} quotes counted as the engine counts them",
+            sorted(q["quote_id"] for q in case["quotes"] if counted.get(q["quote_id"])),
+            sorted(result["included_quote_ids"]),
+        )
 
 
 def verify(home, history):
@@ -426,6 +709,7 @@ def verify(home, history):
                     [c[0].value for c in wb["Historical context"]["E21:E29"]],
                     ["Win" if g["home_score"] > g["away_score"] else "Loss" for g in history],
                 )
+                verify_pricing(wb, check)
                 check(
                     "Published fares intact",
                     [c[0].value for c in wb["Published sources"]["B8:B10"]],
@@ -465,7 +749,13 @@ def render():
     shots = ROOT / "docs/screenshots"
     with tempfile.TemporaryDirectory() as temporary:
         workdir = Path(temporary)
-        names = ["workbook-calendar", "workbook-history", "workbook-sources"]
+        names = [
+            "workbook-calendar",
+            "workbook-pricing-review",
+            "workbook-competitor-quotes",
+            "workbook-history",
+            "workbook-sources",
+        ]
         for index, name in enumerate(names):
             # Hide, don't delete, other sheets: cross-sheet formulas must still resolve.
             wb = load_workbook(OUTPUT)

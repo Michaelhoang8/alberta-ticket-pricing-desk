@@ -38,7 +38,7 @@ class PolicyLabTests(unittest.TestCase):
 
         self.assertAlmostEqual(float(self.lab.acceptance(5000, 5000)), 1.0)
         self.assertLess(float(self.lab.acceptance(5500, 5000)), 0.5)
-        # Priced at market the whole time, a lot sells by puck drop 75% of the time.
+        # Priced at market the whole time, a lot sells by game start 75% of the time.
         hazard = self.lab.C * self.lab.TAU * (1 - math.exp(-self.lab.HOURS / self.lab.TAU))
         self.assertAlmostEqual(1 - math.exp(-hazard), 0.75)
 

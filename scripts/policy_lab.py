@@ -37,7 +37,7 @@ MARGIN_BPS = 500
 HOURS = 14 * 24  # listed two weeks before the game
 REVIEW_EVERY = 6  # hours between pricing reviews
 # Buyer demand: hourly hazard c * exp(-t / TAU), t = hours left. Calibrated so a lot
-# priced at the market sells by puck drop 75% of the time; ~64% of demand is in the
+# priced at the market sells by game start 75% of the time; ~64% of demand is in the
 # final 72 hours (late-buying is typical for regular-season games).
 TAU = 72.0
 C = -math.log(0.25) / (TAU * (1 - math.exp(-HOURS / TAU)))
@@ -266,7 +266,7 @@ def main():
         markets = market_paths(level, np.random.default_rng([SEED, level]), dip)
         results[name] = {}
         for label, policy in policies.items():
-            if policy is None:  # v1: margin floor applies right up to puck drop
+            if policy is None:  # v1: margin floor applies right up to game start
                 with tiers(0, -1):
                     out = simulate(engine_policy, markets, uniforms)
             else:
@@ -305,7 +305,7 @@ def main():
             "minimum_margin": MARGIN_BPS / 10_000,
             "listed_hours_before_game": HOURS,
             "review_every_hours": REVIEW_EVERY,
-            "demand": "hourly hazard c*exp(-t/72), sells by puck drop 75% of the time at market",
+            "demand": "hourly hazard c*exp(-t/72), sells by game start 75% of the time at market",
             "price_sensitivity": "interest halves at about 10% above market",
             "market_levels": {k: v / 100 for k, v in MARKETS.items()},
             "market_noise": MARKET_NOISE,

@@ -9,7 +9,7 @@
     "minimum_margin": 0.05,
     "listed_hours_before_game": 336,
     "review_every_hours": 6,
-    "demand": "hourly hazard c*exp(-t/72), sells by puck drop 75% of the time at market",
+    "demand": "hourly hazard c*exp(-t/72), sells by game start 75% of the time at market",
     "price_sensitivity": "interest halves at about 10% above market",
     "market_levels": {
       "strong": 52.0,

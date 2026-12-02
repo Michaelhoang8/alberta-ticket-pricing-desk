@@ -255,7 +255,7 @@ class SchemaAuditTests(unittest.TestCase):
 
 
 class PerishableFloorTests(unittest.TestCase):
-    """Floors step down as an unsold ticket approaches zero value at puck drop."""
+    """Floors step down as an unsold ticket approaches zero value at game start."""
 
     def setUp(self):
         self.event = {"event_id": "game-1", "start_time": "2026-11-25T02:00:00Z"}

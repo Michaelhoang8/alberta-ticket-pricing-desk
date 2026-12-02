@@ -64,7 +64,7 @@ A 2-ticket lot bought at C$42 a ticket, listed at C$48 two weeks out, reviewed e
 
 ## Assumptions (all invented, all adjustable at the top of the script)
 
-- Buyer demand rises into game day: a lot priced at market sells by puck drop 75% of the time, and about 64% of demand arrives in the last 72 hours.
+- Buyer demand rises into game day: a lot priced at market sells by game start 75% of the time, and about 64% of demand arrives in the last 72 hours.
 - Price sensitivity: buyer interest halves at about 10% above market and rises below it. **Every result above depends heavily on this number**; with real sales history it is the first thing to estimate.
 - The market wobbles about 8% day to day and reverts. Comparable quotes sit at 96%, 100% and 104% of it.
 - Escalations are treated as holding the current price (no human intervention).

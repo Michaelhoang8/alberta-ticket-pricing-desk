@@ -308,7 +308,7 @@ PRACTICE_CASES = (
         "2026-11-25T17:00:00Z",
     ),
     ("Missing market evidence", 2, 3, 2800, 4400, (), "2026-11-25T18:00:00Z", None),
-    # Same event as case 1, six hours before puck drop, with a market below cost.
+    # Same event as case 1, six hours before game start, with a market below cost.
     (
         "Game-day salvage",
         0,

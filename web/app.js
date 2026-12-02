@@ -856,7 +856,7 @@ async function runReview() {
     priceRail(r, c.quotes) +
     `<ul class="result-reasons">${[...r.reasons, ...r.warnings].map((reason) => `<li>${esc(reason)}</li>`).join("")}</ul>` +
     (r.demand_context
-      ? `<p class="demand-line"><b>Demand context.</b> ${esc(r.demand_context.opponent_line)}${r.demand_context.race ? ` Roughnecks: ${esc(r.demand_context.race.text)}` : ""} Shown for judgment; it doesn't change the price.</p>`
+      ? `<p class="demand-line"><b>Demand context.</b> ${esc(r.demand_context.opponent_line)}${r.demand_context.race ? ` Roughnecks: ${esc(r.demand_context.race.text)}` : ""}${r.box_office_supply ? ` Box office: ${r.box_office_supply.pairs_left} Endzone Plus pairs left at the ${date(r.box_office_supply.checked_at_local.slice(0, 10), { month: "short" })} ${date(r.box_office_supply.checked_at_local.slice(0, 10), { day: "numeric" })} check; ${cad(r.box_office_supply.game_day_all_in_cents)} all-in on game day.` : ""} Shown for judgment; it doesn't change the price.</p>`
       : "");
   const included = new Set(r.included_quote_ids);
   $("#quotes").innerHTML = c.quotes.length

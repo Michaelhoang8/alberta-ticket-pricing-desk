@@ -187,6 +187,42 @@ def demand_context(event_id):
     return {"opponent": opponent, "draw": draw, "opponent_line": line, "race": race}
 
 
+def box_office_supply(event_id, as_of):
+    """Latest logged box-office check for a game made before ``as_of`` (UTC ISO).
+
+    Returns the Endzone Plus pairs still for sale and the game-day all-in price
+    (published game-day base x 1.05 GST + the flat fees from the real checkout):
+    while the box office has seats, a buyer can pay that, so resale above it
+    rarely sells. None when nothing was logged before the review.
+    """
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+
+    review = datetime.fromisoformat(as_of.replace("Z", "+00:00")).astimezone(timezone.utc)
+    local = ZoneInfo("America/Edmonton")
+    checks = [
+        r
+        for r in market_watch()
+        if r["event_id"] == event_id
+        and r["channel"] == "primary"
+        and r["listings"] is not None
+        and datetime.strptime(r["observed_at_local"], "%Y-%m-%d %H:%M").replace(tzinfo=local)
+        <= review
+    ]
+    checkout = observed_checkout()
+    if not checks or not checkout:
+        return None
+    latest = checks[0]  # market_watch is newest first
+    prices = records(read_json(ROOT / "data/processed/primary_prices.json"), "prices")
+    game_day = next(r["price_cents"] for r in prices if r["phase"] == "game_day")
+    cap = round(game_day * (1 + checkout["gst_rate"])) + checkout["flat_fee_cents_per_ticket"]
+    return {
+        "pairs_left": latest["listings"],
+        "checked_at_local": latest["observed_at_local"],
+        "game_day_all_in_cents": cap,
+    }
+
+
 def workbench(as_of=SNAPSHOT_DATE):
     events = records(read_json(ROOT / "data/processed/events.json"), "events")
     prices = records(read_json(ROOT / "data/processed/primary_prices.json"), "prices")

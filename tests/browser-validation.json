@@ -1,5 +1,5 @@
 {
-  "captured_at_utc": "2026-12-02T02:40:18.003690+00:00",
+  "captured_at_utc": "2026-12-02T02:52:25.926930+00:00",
   "browser": "Chromium 158.0.8127.88 via Playwright",
   "checks_passed": 22,
   "checks": [
@@ -48,7 +48,7 @@
     },
     {
       "file": "game-day-salvage.png",
-      "sha256": "865858e0ec04fe794912844f1fd510915dbde7daaceb949ff92d40acafedf02f"
+      "sha256": "5dec852f49163ab3d10f0dea96c9409dcd685506cdeff876733536efd15f34d4"
     },
     {
       "file": "cost-floor-conflict.png",
@@ -56,11 +56,11 @@
     },
     {
       "file": "real-market-check.png",
-      "sha256": "4a70911bf92fddda8967b9348272bf129f7ba197bf6e56925bb81690e67bc543"
+      "sha256": "2d5177890db6d7c2b8b7899c9f505758fbdf275064dfcacfcb726ea6976fdf58"
     },
     {
       "file": "decision-log.png",
-      "sha256": "ae8053653d92dff5381dedb8bc1c46ad599843e6c23e02182c378badd22d1825"
+      "sha256": "cbe6d37fe44926fcd072f07ab40566cb1194db218d8cfd66a599ff9de44d574d"
     },
     {
       "file": "attendance-history.png",

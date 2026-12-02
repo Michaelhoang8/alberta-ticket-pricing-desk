@@ -230,6 +230,7 @@ def main():
                 expect(page.locator("#quotes")).to_contain_text("Different row")
                 expect(page.locator("#quotes")).to_contain_text("USD $41.00")
                 expect(page.locator(".demand-line")).to_contain_text("Colorado Mammoth: 12–6")
+                expect(page.locator(".result-reasons")).to_contain_text("Box-office cap")
                 checks.append("Real market check prices against the logged StubHub listing only")
                 capture("real-market-check.png")
                 page.wait_for_timeout(1200)

@@ -11,7 +11,15 @@ import re
 import sqlite3
 from urllib.parse import urlparse, parse_qs
 from .calendar import eligible_seat, price_phase, utc_to_venue_date
-from .pipeline import ROOT, SNAPSHOT_DATE, demand_context, read_json, records, workbench
+from .pipeline import (
+    ROOT,
+    SNAPSHOT_DATE,
+    box_office_supply,
+    demand_context,
+    read_json,
+    records,
+    workbench,
+)
 from .engine import (
     break_even_probability,
     expected_proceeds_cents,
@@ -161,6 +169,12 @@ def primary_context(lot, event, as_of):
     return context
 
 
+def _short_date(local_stamp):
+    """'2026-12-01 09:25' -> 'Dec 1'."""
+    moment = datetime.strptime(local_stamp, "%Y-%m-%d %H:%M")
+    return f"{moment:%b} {moment.day}"
+
+
 def review_with_sensitivity(payload, clock="fixed"):
     """Run the policy and attach sale-probability scenarios for the priced lot."""
     payload = with_clock(payload, clock)
@@ -180,7 +194,26 @@ def review_with_sensitivity(payload, clock="fixed"):
             "The Roughnecks can no longer reach last season's playoff line; "
             "late-season demand usually softens."
         )
+    # Remaining inventory: a box office that still has seats caps what resale can get.
+    supply = None
+    if eligible_seat(lot["section"], lot["row"]):
+        supply = box_office_supply(lot["event_id"], payload["as_of"])
+    result["box_office_supply"] = supply
     suggested = result["suggested_price_cents"]
+    if (
+        supply
+        and supply["pairs_left"] > 0
+        and suggested
+        and suggested > supply["game_day_all_in_cents"]
+    ):
+        cap = supply["game_day_all_in_cents"]
+        result["warnings"].append(
+            f"Box-office cap: the suggestion is above the CAD {cap // 100}.{cap % 100:02d} the "
+            f"box office will charge on game day, and it still had {supply['pairs_left']} "
+            f"Endzone Plus pairs at the {_short_date(supply['checked_at_local'])} "
+            "check. Resale above that rarely sells while the box office has seats; "
+            "consider pricing at or under it."
+        )
     price = suggested or lot["asking_price_cents"]
     result["sensitivity_price_cents"] = price
     result["sensitivity_price_basis"] = "suggested" if suggested else "current_ask"

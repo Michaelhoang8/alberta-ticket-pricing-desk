@@ -133,6 +133,24 @@ class ServiceTests(unittest.TestCase):
             self.assertIn("different_or_missing_currency", reasons[quote_id])
             self.assertIn("stale_observation", reasons[quote_id])
 
+    def test_box_office_cap_uses_only_checks_made_before_the_review(self):
+        cases = practice_fixture(workbench()["events"])["cases"]
+        # Real market check, reviewed Dec 1 evening: the Dec 1 morning check applies.
+        status, body = self.request("/api/review", cases[4])
+        review = json.loads(body)
+        self.assertEqual(review["box_office_supply"]["pairs_left"], 54)
+        self.assertEqual(review["box_office_supply"]["game_day_all_in_cents"], 4920)
+        cap = [w for w in review["warnings"] if w.startswith("Box-office cap")]
+        self.assertEqual(len(cap), 1)
+        self.assertIn("CAD 49.20", cap[0])
+        self.assertIn("at the Dec 1 check", cap[0])
+        self.assertEqual(review["suggested_price_cents"], 5600)  # a warning, not a new price
+        # Reviewed Nov 25, before any box-office check was logged: no cap claim.
+        status, body = self.request("/api/review", cases[0])
+        early = json.loads(body)
+        self.assertIsNone(early["box_office_supply"])
+        self.assertFalse(any(w.startswith("Box-office cap") for w in early["warnings"]))
+
     def test_review_and_durable_audit(self):
         status, body = self.request("/api/review", self.case)
         review = json.loads(body)

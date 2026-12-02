@@ -1094,6 +1094,72 @@
   },
   "market_watch": [
     {
+      "observed_at_local": "2026-12-02 15:14",
+      "event_id": "cgy-20270102-halifax",
+      "channel": "secondary",
+      "source": "StubHub",
+      "section": "205",
+      "row": "10",
+      "all_in_cents": 5699,
+      "listings": 340,
+      "notes": "Cheapest Endzone listing US$41 incl. fees (page priced in USD; same 1.39 rate implied on Dec 1). Same US$41 in row 10 of 204-207, 218-221 and 219 row 12. 340 listings, up from 337.; US$41 converted at 1.39 CAD/USD"
+    },
+    {
+      "observed_at_local": "2026-12-02 15:09",
+      "event_id": "cgy-20270102-halifax",
+      "channel": "primary",
+      "source": "Ticketmaster",
+      "section": "205",
+      "row": "9",
+      "all_in_cents": 4185,
+      "listings": null,
+      "notes": "Endzone Plus still listed at 39.60 incl. fees, excl. order fee; 367 results for 2 tickets. Pairs not recounted this check. All-in uses the Nov 30 fee breakdown."
+    },
+    {
+      "observed_at_local": "2026-12-02 15:09",
+      "event_id": "cgy-20270102-halifax",
+      "channel": "secondary",
+      "source": "Ticketmaster resale",
+      "section": "205-207 and 217-221",
+      "row": "",
+      "all_in_cents": null,
+      "listings": null,
+      "notes": "No resale ticket type on Ticketmaster for this game."
+    },
+    {
+      "observed_at_local": "2026-12-02 15:06",
+      "event_id": "cgy-20261219-colorado",
+      "channel": "secondary",
+      "source": "StubHub",
+      "section": "205",
+      "row": "10",
+      "all_in_cents": 5700,
+      "listings": 326,
+      "notes": "Cheapest Endzone listing C$57 incl. fees (page in CAD). Same C$57 in row 10 of 206, 207, 217, 219, 220 and 204 row 11; 205 row 9 C$60. 326 listings, down from 337 on Dec 1."
+    },
+    {
+      "observed_at_local": "2026-12-02 15:03",
+      "event_id": "cgy-20261219-colorado",
+      "channel": "primary",
+      "source": "Ticketmaster",
+      "section": "205",
+      "row": "9",
+      "all_in_cents": 4185,
+      "listings": null,
+      "notes": "Endzone Plus still listed at 39.60 incl. fees, excl. order fee, in sections 204-207 and 217-219; 337 results for 2 tickets. Pairs not recounted this check (the list loads in pages). Checkout not reopened: all-in uses the Nov 30 fee breakdown."
+    },
+    {
+      "observed_at_local": "2026-12-02 15:03",
+      "event_id": "cgy-20261219-colorado",
+      "channel": "secondary",
+      "source": "Ticketmaster resale",
+      "section": "205-207 and 217-221",
+      "row": "",
+      "all_in_cents": null,
+      "listings": null,
+      "notes": "Still no resale ticket type on Ticketmaster for this game."
+    },
+    {
       "observed_at_local": "2026-12-01 14:50",
       "event_id": "cgy-20270102-halifax",
       "channel": "secondary",

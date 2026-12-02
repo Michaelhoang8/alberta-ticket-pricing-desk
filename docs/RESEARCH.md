@@ -13,7 +13,7 @@ Each review rule traces to published research. The papers give the reasoning. Th
 
 ## What the market log will test
 
-Sweeting's result predicts that Roughnecks resale asks fall as each game approaches. The [market log](../data/market-log/README.md) records the same seats at dated checks. If asks do not fall, or fall only in the final day, the 72-hour break-even tier is too early and the evidence will show it. So far, StubHub's cheapest Endzone Plus ask for the Dec 19 game held at about C$57 between the Nov 30 and Dec 1 checks, 18 days out: too early and too few checks to say either way.
+Sweeting's result predicts that Roughnecks resale asks fall as each game approaches. The [market log](../data/market-log/README.md) records the same seats at dated checks. If asks do not fall, or fall only in the final day, the 72-hour break-even tier is too early and the evidence will show it. Over the logged checks (Nov 30 to Dec 2, 19 to 17 days out), StubHub's cheapest Endzone Plus ask for the Dec 19 game held at about C$57 while its listings fell from 337 to 326: too early and too few checks to test the prediction, which is about the final days.
 
 ## Papers
 

@@ -67,6 +67,8 @@ Two discrepancies were noted: Ticketmaster labels section 204 as Endzone Plus, w
 
 A second check on 1 December found the 19 December box office unchanged (54 Endzone Plus pairs at C$39.60 listed) and a new "Me + 3" four-ticket offer of up to 25% off; StubHub now priced that game in Canadian dollars (C$57 in row 10). The same day the 2 January game showed 52 box-office pairs, no Ticketmaster resale, and StubHub asks of US$41 in row 10; StubHub's own C$57 and US$41 for matching listings imply about 1.39 CAD/USD, while published November 2026 rates ran 1.41 to 1.43, so that row records C$57 to C$59. SeatGeek returned a bot check on 1 December and was not used.
 
+A final check on 2 December, the day before the logging stopped, found both games' Endzone Plus seats still listed at C$39.60 and still no Ticketmaster resale. StubHub's cheapest Endzone Plus ask held at C$57 for 19 December (listings down from 337 to 326) and US$41 for 2 January (337 to 340). Box-office pairs were not recounted that day, because the Ticketmaster list loads in pages and counting it fully would mean automated scrolling; the box-office cap therefore uses the 1 December counts. The log closes with this check: it is a dated snapshot, not a live feed.
+
 `scripts/market_log.py` estimates later box-office steps as base × 1.05 plus the observed flat fees, since those fees don't scale with price.
 
 ## Real market check

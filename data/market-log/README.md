@@ -2,6 +2,8 @@
 
 Hand-recorded prices seen on public ticket pages for the 2026–27 Calgary home games. These are **real observations**, unlike the practice quotes. Record them by hand; do not scrape marketplaces (their terms forbid it).
 
+**Status:** logging ran from 30 November to 2 December 2026 and is closed; the file is a dated snapshot. The routine below is how to resume it.
+
 ## Routine (about 10 minutes, twice a day)
 
 For the next home games (start with `cgy-20261219-colorado` and `cgy-20270102-halifax`):

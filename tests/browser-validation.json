@@ -1,5 +1,5 @@
 {
-  "captured_at_utc": "2026-12-02T03:39:21.797464+00:00",
+  "captured_at_utc": "2026-12-02T22:21:42.951909+00:00",
   "browser": "Chromium 158.0.8127.88 via Playwright",
   "checks_passed": 24,
   "checks": [
@@ -34,7 +34,7 @@
   "screenshots": [
     {
       "file": "price-calendar.png",
-      "sha256": "b3edf652959c462dc662295b02495d62d16f8b2b4e9df8a7625ebce6ff4f054b"
+      "sha256": "a3d09afbeedb96df6f877bcf06a1011aea55edc72c5bd8211e55b13586376bc0"
     },
     {
       "file": "price-by-seat.png",
@@ -42,7 +42,7 @@
     },
     {
       "file": "game-day-pricing.png",
-      "sha256": "1ccef268fa22e93189515f497c5f5d1e4db46f79c00088204c40895bbb979fb2"
+      "sha256": "bcc0b9fd4e393fce7fed8eb8221f870241a6b5dbe1ede459d46bb71166f35769"
     },
     {
       "file": "inventory-review.png",
@@ -62,7 +62,7 @@
     },
     {
       "file": "decision-log.png",
-      "sha256": "5fb8c413776a0944c92746e27af997fec0594ce6639387b2959fcbea693479fb"
+      "sha256": "f2500f49b5aaeb63dea9abd7cb0c58aa5edda1f2b8e0e2225b4abaebe864f5a7"
     },
     {
       "file": "attendance-history.png",
@@ -70,11 +70,11 @@
     },
     {
       "file": "research-behind-rules.png",
-      "sha256": "585fb7ce8fdfd9b83b49ee274f1b53454f8f661f3c3e9b50da95cbdce4cb6716"
+      "sha256": "68fe90d6ad81079b3b1e703564829df2a0e8915db03cb5619104e6fd545fa342"
     },
     {
       "file": "mobile-calendar.png",
-      "sha256": "c07ab7baa8f4fa92df5a86363f4abec611feed071e05f23bb9c83b2fc8011ed4"
+      "sha256": "4b297384d90391ff360b34474c988506b65c3aaae767dac3b2c75bd1a752e755"
     }
   ]
 }

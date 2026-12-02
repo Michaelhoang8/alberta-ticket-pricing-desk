@@ -1,0 +1,116 @@
+{
+  "note": "Published research behind each review rule. Findings are paraphrased from each paper's abstract; the numbers in the policy (15%, 35%, 72 h, 24 h, C$1) are this project's choices, not values taken from these papers.",
+  "papers": [
+    {
+      "id": "gallego-van-ryzin-1994",
+      "short": "Gallego & van Ryzin 1994",
+      "citation": "Gallego, G. and van Ryzin, G. (1994). Optimal dynamic pricing of inventories with stochastic demand over finite horizons. Management Science 40(8), 999-1020.",
+      "url": "https://doi.org/10.1287/mnsc.40.8.999",
+      "finding": "Frames the problem of selling a fixed stock by a deadline, including seats that are worthless after a set time. The best price depends on how much stock is left and how much time remains, and simple fixed-price policies come close to optimal when sales volume is large.",
+      "applied": "The floor depends on hours to the game, not on cost alone, and the rules change price in bounded steps instead of reacting to every quote.",
+      "limit": "Theory with assumed demand curves; the near-optimal result for simple policies is for large volumes, and a lot here is two tickets."
+    },
+    {
+      "id": "sweeting-2012",
+      "short": "Sweeting 2012",
+      "citation": "Sweeting, A. (2012). Dynamic pricing behavior in perishable goods markets: evidence from secondary markets for Major League Baseball tickets. Journal of Political Economy 120(6), 1133-1172.",
+      "url": "https://doi.org/10.1086/669254",
+      "finding": "Resale sellers on StubHub and eBay cut prices sharply, by 40% or more, as an MLB game approaches, because the chance of selling later disappears. Standard dynamic-pricing models describe this well, and pricing dynamically raises a seller's expected payoff by about 16%.",
+      "applied": "The floor steps down at 72 and 24 hours, and the final day allows 35% cuts instead of 15%.",
+      "limit": "MLB resale from the 2000s; it shows the direction and size of late cuts, not NLL sale rates. The market log is collecting asks to check whether Roughnecks resale follows the same path."
+    },
+    {
+      "id": "arkes-blumer-1985",
+      "short": "Arkes & Blumer 1985",
+      "citation": "Arkes, H. R. and Blumer, C. (1985). The psychology of sunk cost. Organizational Behavior and Human Decision Processes 35(1), 124-140.",
+      "url": "https://doi.org/10.1016/0749-5978(85)90049-4",
+      "finding": "People keep investing in something because they have already paid for it, apparently to avoid looking wasteful. Having taken economics courses did not reduce the effect.",
+      "applied": "Inside 72 hours the floor drops from cost plus margin to break-even, then to a salvage minimum: what the tickets cost is spent either way. Because training did not remove the bias, the rule is in code, and a below-cost acceptance needs an explicit acknowledgment.",
+      "limit": "Questionnaire and field experiments about individual choices, not a pricing study. It explains why the rule exists, not where the thresholds sit."
+    },
+    {
+      "id": "shapiro-drayer-2014",
+      "short": "Shapiro & Drayer 2014",
+      "citation": "Shapiro, S. L. and Drayer, J. (2014). An examination of dynamic ticket pricing and secondary market price determinants in Major League Baseball. Sport Management Review 17(2), 145-159.",
+      "url": "https://ideas.repec.org/a/eee/spomar/v17y2014i2p145-159.html",
+      "finding": "Compares a team's dynamic primary prices with comparable resale tickets and models what drives each; the dynamic-price models explain 91% and 71% of the variation.",
+      "applied": "Resale asks for the same event, section and row set the market reference; the box-office price is shown as context, not mixed into the median.",
+      "limit": "MLB regressions over many games. This project uses the median of a few matched listings, not a fitted model."
+    },
+    {
+      "id": "rascher-2007",
+      "short": "Rascher et al. 2007",
+      "citation": "Rascher, D. A., McEvoy, C. D., Nagel, M. S. and Brown, M. T. (2007). Variable ticket pricing in Major League Baseball. Journal of Sport Management 21(3), 407-437.",
+      "url": "https://repository.usfca.edu/ess/6",
+      "finding": "Opponent quality, day of week, month and special dates move demand. Variable pricing would have added about US$590,000 a team in 1996, only about 2.8% once stadium capacity is accounted for.",
+      "applied": "Reviews show the opponent's last-season finish and the playoff race as demand context, but these never change the suggested price: the effect is real but modest, and with thousands of unsold seats the box office's own price is the tighter limit.",
+      "limit": "MLB 1996 attendance; the NLL draws smaller crowds and Calgary rarely sells out."
+    },
+    {
+      "id": "shapiro-dwyer-drayer-2016",
+      "short": "Shapiro, Dwyer & Drayer 2016",
+      "citation": "Shapiro, S. L., Dwyer, B. and Drayer, J. (2016). Examining the role of price fairness in sport consumer ticket purchase decisions. Sport Marketing Quarterly 25(4), 227-240.",
+      "url": "https://digitalcommons.odu.edu/hms_fac_pubs/27",
+      "finding": "Fans who see demand-based prices as unfair are less satisfied and less likely to buy; familiarity with how demand pricing works reduces that sense of unfairness.",
+      "applied": "Increases are capped at 15% a review, and a suggestion above the box office's own game-day price gets a warning.",
+      "limit": "A survey of purchase intentions. The 15% cap is this project's choice; the paper gives no threshold."
+    },
+    {
+      "id": "ma-simchi-levi-zhao-2021",
+      "short": "Ma, Simchi-Levi & Zhao 2021",
+      "citation": "Ma, W., Simchi-Levi, D. and Zhao, J. (2021). Dynamic pricing (and assortment) under a static calendar. Management Science.",
+      "url": "https://doi.org/10.1287/mnsc.2020.3671",
+      "finding": "Working with a company that found a planned price calendar far easier to run than continuous repricing, the authors show that simple static calendars stay within a proven fraction of the best dynamic policy (about 63% under steady demand) and approach it as inventory grows.",
+      "applied": "The calendar plans price phases in advance and reviews run on a schedule. The v3 candidate waits for the market to stay below the floor for 48 hours before following it.",
+      "limit": "Consumer packaged goods, not tickets; the guarantee is a worst case."
+    }
+  ],
+  "rules": {
+    "standard": {
+      "label": "Cost + margin floor beyond 72 hours",
+      "papers": [
+        "gallego-van-ryzin-1994",
+        "sweeting-2012"
+      ]
+    },
+    "break_even": {
+      "label": "Break-even floor from 72 to 24 hours",
+      "papers": [
+        "sweeting-2012",
+        "arkes-blumer-1985"
+      ]
+    },
+    "salvage": {
+      "label": "Salvage floor and 35% cuts in the final day",
+      "papers": [
+        "sweeting-2012",
+        "arkes-blumer-1985"
+      ]
+    },
+    "secondary_median": {
+      "label": "Median of matched resale asks sets the market",
+      "papers": [
+        "shapiro-drayer-2014"
+      ]
+    },
+    "rise_cap": {
+      "label": "15% rise cap and the box-office cap warning",
+      "papers": [
+        "shapiro-dwyer-drayer-2016"
+      ]
+    },
+    "demand_context": {
+      "label": "Opponent and playoff race shown, not priced",
+      "papers": [
+        "rascher-2007"
+      ]
+    },
+    "cadence": {
+      "label": "Planned phases, scheduled reviews and the 48-hour wait",
+      "papers": [
+        "ma-simchi-levi-zhao-2021",
+        "gallego-van-ryzin-1994"
+      ]
+    }
+  }
+}

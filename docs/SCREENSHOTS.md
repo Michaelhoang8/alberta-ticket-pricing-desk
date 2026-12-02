@@ -44,4 +44,9 @@ These are actual captures of the local workbench (Chromium via Playwright) and L
 ## Attributed workbook inputs
 ![Workbook sources](screenshots/workbook-sources.png)
 
+## Research behind the rules
+Each rule linked to the published study behind it, what the study found, how the rule applies it and where the project departs from it. Each inventory review also links its own rules to these papers.
+
+![Research behind the rules](screenshots/research-behind-rules.png)
+
 [Watch the automated walkthrough](recordings/walkthrough.mp4).

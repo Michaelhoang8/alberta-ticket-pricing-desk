@@ -1,5 +1,7 @@
 # Pricing review policy
 
+Each rule below traces to published research; see [Research behind the rules](RESEARCH.md). The papers give the reasoning, and the thresholds are this project's own choices.
+
 ## Units and price basis
 
 All engine money is **integer CAD cents per ticket**. Inventory `asking_price_cents` and comparison `price_cents` mean buyer all-in totals. `seller_fee_bps` is an explicit assumption for **all deductions between that buyer total and seller proceeds**. It is not a claim about any marketplace's fee schedule. One basis point is 0.01%.

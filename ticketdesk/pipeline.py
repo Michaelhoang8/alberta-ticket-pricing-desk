@@ -158,6 +158,20 @@ def _read_optional(path):
     return read_json(path) if path.exists() else None
 
 
+def research(path=ROOT / "data/research.json"):
+    """Published research behind each review rule; every rule must name a listed paper."""
+    data = read_json(path)
+    ids = {p["id"] for p in data["papers"]}
+    for key, rule in data["rules"].items():
+        missing = [p for p in rule["papers"] if p not in ids]
+        if not rule["papers"] or missing:
+            raise ValueError(f"Rule {key} cites unknown or no papers: {missing}")
+    for paper in data["papers"]:
+        if not paper["url"].startswith("https://"):
+            raise ValueError(f"Paper {paper['id']} needs an https link")
+    return data
+
+
 def demand_context(event_id):
     """Opponent strength and the playoff race for one home game: context, not a price."""
     events = records(read_json(ROOT / "data/processed/events.json"), "events")
@@ -263,6 +277,7 @@ def workbench(as_of=SNAPSHOT_DATE):
         ),
         "observed_checkout": observed_checkout(),
         "market_watch": market_watch(),
+        "research": research(),
         "source_url": "https://calgaryroughnecks.com/endzone-plus/",
         "schedule_url": "https://calgaryroughnecks.com/events/",
         "data_note": "Published base prices exclude fees and taxes. Availability and resale transactions are not observed.",

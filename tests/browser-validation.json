@@ -1,7 +1,7 @@
 {
-  "captured_at_utc": "2026-12-02T02:52:25.926930+00:00",
+  "captured_at_utc": "2026-12-02T03:39:21.797464+00:00",
   "browser": "Chromium 158.0.8127.88 via Playwright",
-  "checks_passed": 22,
+  "checks_passed": 24,
   "checks": [
     "Initial official base price CAD32",
     "Opponent's 2025-26 record is shown as demand context",
@@ -19,9 +19,11 @@
     "Acknowledged below-cost decision is saved",
     "Missing secondary evidence blocks reprice",
     "Real market check prices against the logged StubHub listing only",
+    "Each review links its rules to the research behind them",
     "CSV quote import checks and reviews both records",
     "Audit CSV reconciles to displayed saved recommendation",
     "Decisions survive page reload",
+    "Sources tab lists the research behind every rule",
     "390px mobile viewport has no page overflow",
     "Mobile inventory review works without horizontal page overflow",
     "Refreshed source prices, row scope and timestamp update all derived labels"
@@ -44,27 +46,31 @@
     },
     {
       "file": "inventory-review.png",
-      "sha256": "492846c37b9607007e727599949192352a6acf32b75617939e43a37d6a79ce45"
+      "sha256": "167ebf15c579e2fc685b3b0aa439596fe0b059c0a20114fc73e17fb89ddfd71d"
     },
     {
       "file": "game-day-salvage.png",
-      "sha256": "5dec852f49163ab3d10f0dea96c9409dcd685506cdeff876733536efd15f34d4"
+      "sha256": "0126bcaad3ddd570db1da43a70aec4031c1f3582c13053c4d9e981c1ca200084"
     },
     {
       "file": "cost-floor-conflict.png",
-      "sha256": "9a65d24f360da0a1325280b05accd229431754177e3828e66440525d84054ff2"
+      "sha256": "1aa27dd50a262d3574cd6e3bc07a9b147db939769d31c1bab84a9208a4d3ac0d"
     },
     {
       "file": "real-market-check.png",
-      "sha256": "2d5177890db6d7c2b8b7899c9f505758fbdf275064dfcacfcb726ea6976fdf58"
+      "sha256": "abca14ede8dfac6b6a68d2ef82cf849c3edc2771c5a63c2839ad66d7919bb1d8"
     },
     {
       "file": "decision-log.png",
-      "sha256": "cbe6d37fe44926fcd072f07ab40566cb1194db218d8cfd66a599ff9de44d574d"
+      "sha256": "5fb8c413776a0944c92746e27af997fec0594ce6639387b2959fcbea693479fb"
     },
     {
       "file": "attendance-history.png",
       "sha256": "d219407b126542e451515bfbbe131c552ad631ba7b489cb5e6a68fc7a41ab605"
+    },
+    {
+      "file": "research-behind-rules.png",
+      "sha256": "585fb7ce8fdfd9b83b49ee274f1b53454f8f661f3c3e9b50da95cbdce4cb6716"
     },
     {
       "file": "mobile-calendar.png",

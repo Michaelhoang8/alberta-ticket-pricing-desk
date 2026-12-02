@@ -32,6 +32,44 @@ const FLOOR_LABELS = {
   salvage: "Salvage floor (final 24 h)",
   closed: "Game started",
 };
+// Links a rule to the published research behind it (data/research.json).
+const researchLinks = (rule) => {
+  const r = data?.research;
+  const papers = r?.rules[rule]?.papers || [];
+  return papers
+    .map((id) => r.papers.find((p) => p.id === id))
+    .map(
+      (p) =>
+        `<a href="${esc(p.url)}" target="_blank" rel="noreferrer" title="${esc(p.finding)}">${esc(p.short)}</a>`,
+    )
+    .join(", ");
+};
+const researchLine = (r) => {
+  const rules = [r.floor_tier, "secondary_median"];
+  if (r.demand_context) rules.push("demand_context");
+  const parts = rules
+    .filter((k) => data?.research?.rules[k])
+    .map((k) => `${esc(data.research.rules[k].label)}: ${researchLinks(k)}`);
+  return parts.length
+    ? `<p class="research-line"><b>Research behind these rules.</b> ${parts.join("; ")}.</p>`
+    : "";
+};
+function renderResearch() {
+  const r = data?.research;
+  if (!r) return;
+  $("#research-list").innerHTML = Object.values(r.rules)
+    .map((rule) => {
+      const papers = rule.papers.map((id) => r.papers.find((p) => p.id === id));
+      return `<tr><th scope="row">${esc(rule.label)}</th><td>${papers.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noreferrer">${esc(p.short)}</a>`).join("<br>")}</td></tr>`;
+    })
+    .join("");
+  $("#research-papers").innerHTML = r.papers
+    .map(
+      (p) =>
+        `<li><a href="${esc(p.url)}" target="_blank" rel="noreferrer">${esc(p.short)}</a><p>${esc(p.finding)}</p><p><b>Applied:</b> ${esc(p.applied)}</p><p class="muted"><b>Limit:</b> ${esc(p.limit)}</p></li>`,
+    )
+    .join("");
+}
 const words = (s) => {
   let value = String(s).replaceAll("_", " ");
   if (value === value.toUpperCase()) value = value.toLowerCase();
@@ -857,7 +895,8 @@ async function runReview() {
     `<ul class="result-reasons">${[...r.reasons, ...r.warnings].map((reason) => `<li>${esc(reason)}</li>`).join("")}</ul>` +
     (r.demand_context
       ? `<p class="demand-line"><b>Demand context.</b> ${esc(r.demand_context.opponent_line)}${r.demand_context.race ? ` Roughnecks: ${esc(r.demand_context.race.text)}` : ""}${r.box_office_supply ? ` Box office: ${r.box_office_supply.pairs_left} Endzone Plus pairs left at the ${date(r.box_office_supply.checked_at_local.slice(0, 10), { month: "short" })} ${date(r.box_office_supply.checked_at_local.slice(0, 10), { day: "numeric" })} check; ${cad(r.box_office_supply.game_day_all_in_cents)} all-in on game day.` : ""} Shown for judgment; it doesn't change the price.</p>`
-      : "");
+      : "") +
+    researchLine(r);
   const included = new Set(r.included_quote_ids);
   $("#quotes").innerHTML = c.quotes.length
     ? c.quotes
@@ -1010,6 +1049,7 @@ $("#as-of").addEventListener("change", async (e) => {
   try {
     [data, practice] = await Promise.all([api("/api/workbench"), api("/api/practice")]);
     renderCalendar();
+    renderResearch();
     $("#case-count").textContent = practice.cases.length;
     showCase();
   } catch (err) {

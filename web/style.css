@@ -1661,3 +1661,55 @@ footer {
   font-size: 14px;
   color: var(--text);
 }
+
+.research-line {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.research-line a,
+.research a {
+  color: var(--advance);
+}
+
+.research {
+  margin-top: 24px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 24px 28px;
+}
+.research > p {
+  max-width: 70ch;
+}
+.research-table {
+  width: 100%;
+  margin-top: 14px;
+}
+.research-table th[scope="row"] {
+  font-weight: 600;
+  text-align: left;
+}
+.research-papers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px 28px;
+  padding: 0;
+  margin: 20px 0 0;
+  list-style: none;
+}
+.research-papers li {
+  min-width: 0;
+}
+.research-papers p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+@media (max-width: 799px) {
+  .research {
+    padding: 18px;
+  }
+  .research-papers {
+    grid-template-columns: 1fr;
+  }
+}

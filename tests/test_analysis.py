@@ -383,3 +383,33 @@ class DemandContextTests(unittest.TestCase):
         self.assertFalse(any(w.startswith("Weaker draw") for w in base["warnings"]))
         self.assertEqual(weak["suggested_price_cents"], base["suggested_price_cents"])
         self.assertEqual(weak["demand_context"]["draw"], "weaker")
+
+
+class ResearchTests(unittest.TestCase):
+    def test_every_floor_tier_cites_research(self):
+        from ticketdesk.engine import floor_tier
+        from ticketdesk.pipeline import research
+
+        data = research()
+        for hours in (200, 48, 6):
+            tier = floor_tier(hours).name
+            self.assertIn(tier, data["rules"])
+            self.assertTrue(data["rules"][tier]["papers"])
+        for rule in ("secondary_median", "rise_cap", "demand_context", "cadence"):
+            self.assertIn(rule, data["rules"])
+
+    def test_unknown_or_missing_citations_are_rejected(self):
+        import json
+        from ticketdesk.pipeline import research
+
+        good = json.loads((ROOT / "data/research.json").read_text(encoding="utf-8"))
+        cases = (
+            {"standard": {"label": "x", "papers": ["not-a-paper"]}},
+            {"standard": {"label": "x", "papers": []}},
+        )
+        for rules in cases:
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "research.json"
+                path.write_text(json.dumps(good | {"rules": rules}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    research(path)

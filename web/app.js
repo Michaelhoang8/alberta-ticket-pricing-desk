@@ -392,18 +392,20 @@ function countdownText(days) {
 function renderStaircase(e, prices) {
   // Box-office price steps for one game, with the review date marked.
   const W = chartWidth("#staircase"),
-    narrow = W < 480,
-    H = narrow ? 250 : 230,
     left = 46,
     right = 16,
-    top = 24,
-    bottom = narrow ? 58 : 40;
+    top = 24;
   const asOf = toDay(data.as_of),
     monday = toDay(e.game_week_monday),
     game = toDay(e.local_date);
   const start = new Date(Math.min(asOf - DAY * 3, monday - 21 * DAY));
   const end = new Date(Math.max(game.getTime() + DAY, asOf.getTime() + DAY));
   const x = (d) => left + ((d - start) / (end - start)) * (W - left - right);
+  // Far-off games squeeze game week into a few pixels: stack the two right-hand
+  // date labels on separate lines instead of letting them overlap.
+  const narrow = W < 480 || x(game) - x(monday) < 130,
+    H = narrow ? 250 : 230,
+    bottom = narrow ? 58 : 40;
   const values = PHASES.map((p) => prices[p].price_cents);
   const lo = Math.min(...values) * 0.85,
     hi = Math.max(...values) * 1.06;

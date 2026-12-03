@@ -32,6 +32,33 @@ const FLOOR_LABELS = {
   salvage: "Salvage floor (final 24 h)",
   closed: "Game started",
 };
+// Dark by default; the topbar button switches to the light theme and remembers the choice.
+(() => {
+  const root = document.documentElement;
+  const button = document.getElementById("theme-toggle");
+  let saved = null;
+  try {
+    saved = localStorage.getItem("ticketdesk-theme");
+  } catch {}
+  const apply = (theme) => {
+    if (theme === "light") root.setAttribute("data-theme", "light");
+    else root.removeAttribute("data-theme");
+    if (button) {
+      button.textContent = theme === "light" ? "Light" : "Dark";
+      button.setAttribute("aria-pressed", String(theme !== "light"));
+      button.title = theme === "light" ? "Switch to the dark theme" : "Switch to the light theme";
+    }
+  };
+  apply(saved === "light" ? "light" : "dark");
+  button?.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    apply(next);
+    try {
+      localStorage.setItem("ticketdesk-theme", next);
+    } catch {}
+  });
+})();
+
 // Links a rule to the published research behind it (data/research.json).
 const researchLinks = (rule) => {
   const r = data?.research;

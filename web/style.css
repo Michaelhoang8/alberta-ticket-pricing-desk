@@ -1713,3 +1713,206 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+/* Dark theme: the default. The topbar toggle sets data-theme="light" for the original look. */
+:root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --concrete: #0e141c;
+  --panel: #161f2a;
+  --navy: #e8eef6;
+  --text: #ccd5e0;
+  --muted: #93a1b3;
+  --rule: #2a3644;
+  --advance: #4a98c0;
+  --week: #d99a2b;
+  --week-ink: #e8b65c;
+  --day: #e0604a;
+  --good: #4fb487;
+  --accent-fill: #3b7fb0;
+}
+:root:not([data-theme="light"]) .topbar {
+  background: #080d14;
+  border-bottom: 1px solid var(--rule);
+}
+:root:not([data-theme="light"]) .brand-mark {
+  color: #080d14;
+}
+:root:not([data-theme="light"]) .error {
+  background: #3a1d19;
+  color: #ffb4a6;
+}
+:root:not([data-theme="light"]) .stub:hover,
+:root:not([data-theme="light"]) .empty-state {
+  border-color: #3d4b5c;
+}
+:root:not([data-theme="light"]) .stub.selected {
+  background: var(--accent-fill);
+  border-left-color: var(--accent-fill);
+  border-right-color: var(--accent-fill);
+  border-bottom-color: var(--accent-fill);
+}
+:root:not([data-theme="light"]) .stub.selected .stub-phase {
+  color: #dbe8f3;
+}
+:root:not([data-theme="light"]) .countdown,
+:root:not([data-theme="light"]) .section-chips span,
+:root:not([data-theme="light"]) .priority {
+  background: #1d3140;
+}
+:root:not([data-theme="light"]) .countdown.game_week,
+:root:not([data-theme="light"]) .priority.MEDIUM,
+:root:not([data-theme="light"]) .stress-grid td.escalate,
+:root:not([data-theme="light"]) .swatch.escalate {
+  background: #3a2e14;
+}
+:root:not([data-theme="light"]) .countdown.game_day,
+:root:not([data-theme="light"]) .priority.HIGH {
+  background: #3c1f1a;
+}
+:root:not([data-theme="light"]) .staircase .baseline,
+:root:not([data-theme="light"]) .staircase .tick,
+:root:not([data-theme="light"]) .staircase .riser,
+:root:not([data-theme="light"]) .rail .rail-axis {
+  stroke: #5d6b7c;
+}
+:root:not([data-theme="light"]) .staircase .today-dot,
+:root:not([data-theme="light"]) .rail .quote,
+:root:not([data-theme="light"]) .rail .suggest {
+  stroke: var(--panel);
+}
+:root:not([data-theme="light"]) .rail .ask {
+  fill: var(--panel);
+}
+:root:not([data-theme="light"]) .arena-svg .press,
+:root:not([data-theme="light"]) .arena-svg .section {
+  fill: #222c38;
+  stroke: #34414f;
+}
+:root:not([data-theme="light"]) .arena-svg .section.lower {
+  fill: #1f2934;
+}
+:root:not([data-theme="light"]) .arena-svg .bowl-100 {
+  fill: #1c2530;
+}
+:root:not([data-theme="light"]) .arena-svg .floor {
+  fill: #1b2d22;
+  stroke: #2e4535;
+}
+:root:not([data-theme="light"]) .arena-svg .floor-line {
+  stroke: #2e4535;
+}
+:root:not([data-theme="light"]) .arena-svg .section.hl.closed {
+  fill: #5d6b7c;
+}
+:root:not([data-theme="light"]) .arena-svg.compact .section.hl {
+  fill: #2a4a5e;
+}
+:root:not([data-theme="light"]) .arena-svg .section.front {
+  fill: #1a222c;
+}
+:root:not([data-theme="light"]) .arena-svg .section.marked {
+  fill: var(--accent-fill);
+  stroke: var(--accent-fill);
+}
+:root:not([data-theme="light"]) .arena-svg .section.marked-front {
+  fill: #3a4757;
+  stroke: var(--accent-fill);
+}
+:root:not([data-theme="light"]) .arena-svg .row-lines {
+  stroke: #2a3644;
+}
+:root:not([data-theme="light"]) .notice {
+  background: #2c2514;
+}
+:root:not([data-theme="light"]) .fields input,
+:root:not([data-theme="light"]) .decision-fields select,
+:root:not([data-theme="light"]) .decision-fields textarea {
+  background: #0e141c;
+  border-color: #3d4b5c;
+}
+:root:not([data-theme="light"]) .primary,
+:root:not([data-theme="light"]) .map-toggle button[aria-pressed="true"] {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: #fff;
+}
+:root:not([data-theme="light"]) .primary:hover {
+  background: #4a90c4;
+}
+:root:not([data-theme="light"]) .secondary {
+  background: transparent;
+}
+:root:not([data-theme="light"]) .review-result.blocked {
+  background: #2a2416;
+}
+:root:not([data-theme="light"]) .ack {
+  background: #2b1c19;
+}
+/* Price by seat: in the dark, brighter means pricier. */
+:root:not([data-theme="light"]) .arena-svg .section.price.tier-0,
+:root:not([data-theme="light"]) .swatch.tier-0 {
+  fill: #a9d6ec;
+  background: #a9d6ec;
+}
+:root:not([data-theme="light"]) .arena-svg .section.price.tier-1,
+:root:not([data-theme="light"]) .swatch.tier-1 {
+  fill: #4a98c0;
+  background: #4a98c0;
+}
+:root:not([data-theme="light"]) .arena-svg .section.price.tier-2,
+:root:not([data-theme="light"]) .swatch.tier-2 {
+  fill: #2a5f7a;
+  background: #2a5f7a;
+}
+:root:not([data-theme="light"]) .arena-svg .section.price.tier-3,
+:root:not([data-theme="light"]) .swatch.tier-3 {
+  fill: #1d3a4a;
+  background: #1d3a4a;
+}
+:root:not([data-theme="light"]) .arena-svg .section.price.unseen,
+:root:not([data-theme="light"]) .swatch.unseen {
+  fill: #222c38;
+  background: #222c38;
+}
+:root:not([data-theme="light"]) .arena-svg .lower-label.tier-0 {
+  fill: #0e141c;
+}
+:root:not([data-theme="light"]) .swatch {
+  border-color: #34414f;
+}
+:root:not([data-theme="light"]) .stress-grid td.lower,
+:root:not([data-theme="light"]) .swatch.lower {
+  background: #1b3147;
+}
+:root:not([data-theme="light"]) .stress-grid td.raise,
+:root:not([data-theme="light"]) .swatch.raise {
+  background: #183528;
+}
+:root:not([data-theme="light"]) .stress-grid td.loss,
+:root:not([data-theme="light"]) .swatch.loss {
+  background: #3c1f1a;
+  color: #ffb4a6;
+}
+:root:not([data-theme="light"]) .research-line a,
+:root:not([data-theme="light"]) .research a,
+:root:not([data-theme="light"]) main a {
+  color: #7cc0e6;
+}
+
+.theme-toggle {
+  margin-left: 12px;
+  padding: 6px 12px;
+  border: 1px solid #3a4d69;
+  border-radius: 6px;
+  background: transparent;
+  color: #dbe4ee;
+  font: 600 13px/1 var(--body);
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  border-color: #8f9cb0;
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid #7cc0e6;
+  outline-offset: 2px;
+}

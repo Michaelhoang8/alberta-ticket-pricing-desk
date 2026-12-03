@@ -239,11 +239,13 @@ main {
 
 /* Season board: every home game at a glance, coloured by its current price phase. */
 .season-board {
+  /* Wraps onto a second row when the window is narrow, so no game is ever cut off. */
   display: grid;
-  grid-template-columns: repeat(9, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 6px;
+}
+.season-board .stub {
+  min-width: 0;
 }
 .stub {
   position: relative;

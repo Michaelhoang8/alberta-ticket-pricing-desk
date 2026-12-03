@@ -650,7 +650,11 @@ function renderCalendar() {
   $(".edition").textContent = `Calgary Roughnecks, ${data.events[0].season.replace("-", "–")}`;
   $("#upcoming-count").textContent = data.events.length;
 
-  $("#event-list").innerHTML = data.events
+  // Rebuilding the strip resets its scroll, so keep the position and only nudge the
+  // selected game into view.
+  const board = $("#event-list"),
+    keepScroll = board.scrollLeft;
+  board.innerHTML = data.events
     .map(
       (e, i) =>
         `<button class="stub ${e.phase} ${i === selected ? "selected" : ""}" data-event="${i}" aria-pressed="${i === selected}">` +
@@ -660,11 +664,13 @@ function renderCalendar() {
         `<span class="stub-phase">${PHASE_LABEL[e.phase] || ""}${e.days_to_event > 0 ? `, ${e.days_to_event} d` : ""}</span></button>`,
     )
     .join("");
+  board.scrollLeft = keepScroll;
   document.querySelectorAll("[data-event]").forEach((b) =>
     b.addEventListener("click", () => {
       selected = Number(b.dataset.event);
       renderCalendar();
-      document.querySelector(`[data-event="${selected}"]`).focus();
+      const stub = document.querySelector(`[data-event="${selected}"]`);
+      stub.focus({ preventScroll: true });
     }),
   );
 

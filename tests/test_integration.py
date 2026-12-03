@@ -279,6 +279,10 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
             self.assertEqual(response.headers["X-Frame-Options"], "DENY")
             self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
+            # Pages revalidate, so an updated app shows on a plain refresh.
+            self.assertEqual(response.headers["Cache-Control"], "no-cache")
+        with urlopen(self.base + "/api/decisions", timeout=5) as response:
+            self.assertEqual(response.headers["Cache-Control"], "no-store")
         with urlopen(self.base + "/favicon.svg", timeout=5) as response:
             self.assertEqual(response.status, 200)
 

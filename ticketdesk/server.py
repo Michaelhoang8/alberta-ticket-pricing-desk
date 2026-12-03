@@ -385,6 +385,10 @@ def make_handler(db_path, clock="fixed"):
         def end_headers(self):
             for name, value in SECURITY_HEADERS.items():
                 self.send_header(name, value)
+            if getattr(self, "static_file", False):
+                # Revalidate the page and its scripts on every load, so an update shows up
+                # on a plain refresh instead of a stale cached copy.
+                self.send_header("Cache-Control", "no-cache")
             super().end_headers()
 
         def local_host(self):
@@ -430,6 +434,7 @@ def make_handler(db_path, clock="fixed"):
                     )
                 if route.path.startswith("/api/"):
                     return self.respond({"error": "Not found"}, 404)
+                self.static_file = True
                 return super().do_GET()
             except (ValueError, KeyError) as exc:
                 return self.respond({"error": str(exc)}, 400)
